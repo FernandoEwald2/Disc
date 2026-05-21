@@ -1,0 +1,35 @@
+# Ignorar pastas de IA e banco de dados
+/ai/
+/database/
+
+# Ignorar arquivos temporários de editor
+*.swp
+*.tmp
+.DS_Store
+
+# Ignorar arquivos de log
+*.log
+
+# Ignorar arquivos de backup
+*~
+
+# Ignorar arquivos e pastas de build do backend
+/backend/bin/
+/backend/obj/
+/backend.Tests/bin/
+/backend.Tests/obj/
+
+# Ignorar arquivos temporários, logs e backups específicos do backend
+/backend/*.swp
+/backend/*.tmp
+/backend/*.log
+/backend/*~
+/backend/.DS_Store
+/backend/.vs/
+
+/backend.Tests/*.swp
+/backend.Tests/*.tmp
+/backend.Tests/*.log
+/backend.Tests/*~
+/backend.Tests/.DS_Store
+/backend.Tests/.vs/
