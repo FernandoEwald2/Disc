@@ -1,35 +1,25 @@
-# Ignorar pastas de IA e banco de dados
+# Pastas de governança dos agentes e artefatos de banco (locais)
 /ai/
 /database/
 
-# Ignorar arquivos temporários de editor
+# Segredos e configuração local
+.env
+**/appsettings.Local.json
+
+# Build e dependências
+**/bin/
+**/obj/
+/frontend/node_modules/
+/frontend/.angular/
+/frontend/dist/
+
+# Editores / sistema
+.vs/
+.vscode/
 *.swp
 *.tmp
+*~
 .DS_Store
 
-# Ignorar arquivos de log
+# Logs
 *.log
-
-# Ignorar arquivos de backup
-*~
-
-# Ignorar arquivos e pastas de build do backend
-/backend/bin/
-/backend/obj/
-/backend.Tests/bin/
-/backend.Tests/obj/
-
-# Ignorar arquivos temporários, logs e backups específicos do backend
-/backend/*.swp
-/backend/*.tmp
-/backend/*.log
-/backend/*~
-/backend/.DS_Store
-/backend/.vs/
-
-/backend.Tests/*.swp
-/backend.Tests/*.tmp
-/backend.Tests/*.log
-/backend.Tests/*~
-/backend.Tests/.DS_Store
-/backend.Tests/.vs/

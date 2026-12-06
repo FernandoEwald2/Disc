@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/.angular/
+**/dist/
+**/appsettings.Local.json
+.git/
+.vs/
+.vscode/
+.env
+ai/
+database/
+*.md

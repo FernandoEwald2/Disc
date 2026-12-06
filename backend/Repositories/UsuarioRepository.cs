@@ -1,54 +1,64 @@
-using backend.Models;
+using Disc.Api.Context;
+using Disc.Api.Entities;
+using Disc.Api.Models;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
-namespace backend.Repositories
+namespace Disc.Api.Repositories;
+
+public class UsuarioRepository(AppDbContext db)
 {
-    public class UsuarioRepository : IUsuarioRepository
+    private IQueryable<Usuario> ComPerfis() => db.Usuarios.Include(u => u.Perfis).ThenInclude(p => p.Perfil);
+
+    public Task<Usuario?> ObterPorIdAsync(Guid id) => ComPerfis().FirstOrDefaultAsync(u => u.Id == id);
+
+    public Task<Usuario?> ObterPorLoginAsync(string login) =>
+        ComPerfis().FirstOrDefaultAsync(u => u.Login.ToLower() == login.ToLower());
+
+    public async Task<(List<Usuario> Itens, int Total)> ListarAsync(FiltroPaginado filtro)
     {
-        private readonly AppDbContext _context;
-        public UsuarioRepository(AppDbContext context)
+        var query = ComPerfis().AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(filtro.Busca))
         {
-            _context = context;
+            var busca = filtro.Busca.Trim().ToLower();
+            query = query.Where(u => u.Nome.ToLower().Contains(busca) || u.Login.ToLower().Contains(busca) || u.Email.ToLower().Contains(busca));
         }
+        if (filtro.Ativo.HasValue) query = query.Where(u => u.Ativo == filtro.Ativo);
 
-        public async Task<Usuario> GetByIdAsync(Guid id)
-        {
-            return await _context.Set<Usuario>().FindAsync(id);
-        }
-
-        public async Task<Usuario> GetByEmailAsync(string email)
-        {
-            return await _context.Set<Usuario>().FirstOrDefaultAsync(u => u.Email == email);
-        }
-
-        public async Task<IEnumerable<Usuario>> GetAllAsync()
-        {
-            return await _context.Set<Usuario>().ToListAsync();
-        }
-
-        public async Task AddAsync(Usuario usuario)
-        {
-            await _context.Set<Usuario>().AddAsync(usuario);
-            await _context.SaveChangesAsync();
-        }
-
-        public async Task UpdateAsync(Usuario usuario)
-        {
-            _context.Set<Usuario>().Update(usuario);
-            await _context.SaveChangesAsync();
-        }
-
-        public async Task DeleteAsync(Guid id)
-        {
-            var usuario = await GetByIdAsync(id);
-            if (usuario != null)
-            {
-                _context.Set<Usuario>().Remove(usuario);
-                await _context.SaveChangesAsync();
-            }
-        }
+        var total = await query.CountAsync();
+        var itens = await query.OrderBy(u => u.Nome).Skip((filtro.Page - 1) * filtro.PageSize).Take(filtro.PageSize).ToListAsync();
+        return (itens, total);
     }
+
+    public Task<bool> ExisteLoginAsync(string login, Guid? ignorarId = null) =>
+        db.Usuarios.AnyAsync(u => u.Login.ToLower() == login.ToLower() && u.Id != ignorarId);
+
+    public Task<bool> ExisteEmailAsync(string email, Guid? ignorarId = null) =>
+        db.Usuarios.AnyAsync(u => u.Email.ToLower() == email.ToLower() && u.Id != ignorarId);
+
+    public Task<bool> ExisteAlgumAsync() => db.Usuarios.AnyAsync();
+
+    public Task<bool> ExisteAdminAtivoAsync(Guid? ignorarId = null) =>
+        db.Usuarios.AnyAsync(u => u.Ativo && u.Id != ignorarId && u.Perfis.Any(p => p.Perfil.Nome == PerfisSistema.Admin && p.Perfil.Ativo));
+
+    public void Adicionar(Usuario usuario) => db.Usuarios.Add(usuario);
+
+    public Task SalvarAsync() => db.SaveChangesAsync();
+}
+
+public class PerfilRepository(AppDbContext db)
+{
+    public Task<List<Perfil>> ListarAsync() => db.Perfis.AsNoTracking().OrderBy(p => p.Nome).ToListAsync();
+
+    public Task<Perfil?> ObterPorIdAsync(Guid id) => db.Perfis.FirstOrDefaultAsync(p => p.Id == id);
+
+    public Task<Perfil?> ObterPorNomeAsync(string nome) => db.Perfis.FirstOrDefaultAsync(p => p.Nome.ToLower() == nome.ToLower());
+
+    public Task<List<Perfil>> ObterPorIdsAsync(IEnumerable<Guid> ids) => db.Perfis.Where(p => ids.Contains(p.Id)).ToListAsync();
+
+    public Task<bool> ExisteNomeAsync(string nome, Guid? ignorarId = null) =>
+        db.Perfis.AnyAsync(p => p.Nome.ToLower() == nome.ToLower() && p.Id != ignorarId);
+
+    public void Adicionar(Perfil perfil) => db.Perfis.Add(perfil);
+
+    public Task SalvarAsync() => db.SaveChangesAsync();
 }

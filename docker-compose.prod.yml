@@ -1,0 +1,18 @@
+# Ajustes de PRODUÇÃO (VPS do Gateway), aplicados por cima do docker-compose.yml.
+#
+# O .env da VPS tem  COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml , então basta
+#   docker compose up -d --build
+#
+# - Nenhuma porta aberta na VPS: o painel não publica porta.
+# - disc-web entra também na rede "gateway" (criada pelo projeto do Gateway); o Nginx do Gateway encaminha
+#   https://disc.localinfo.com.br para http://disc-web:80 (docker/gateway/disc.conf).
+# - Banco e API ficam só na rede interna "disc": o Gateway não enxerga nenhum deles.
+
+services:
+  web:
+    ports: !reset []
+    networks: [disc, gateway]
+
+networks:
+  gateway:
+    external: true
