@@ -27,15 +27,18 @@ Em **DNS → Records**:
 
 ## 2. Gateway: encaminhar o novo domínio
 
-Cole o bloco de [`docker/gateway/disc.conf`](../docker/gateway/disc.conf) no fim de
-`docker/nginx/producao/servidores.conf.template` do Gateway, faça commit/push do Gateway e, na VPS:
+O bloco de [`docker/gateway/disc.conf`](../docker/gateway/disc.conf) já está no fim de
+`docker/nginx/producao/servidores.conf.template` do Gateway. Se mudar um, mude o outro. Na VPS:
 
 ```bash
 cd /opt/gateway
 git pull
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-deps --force-recreate nginx
 docker exec gateway-nginx nginx -t
 ```
+
+> O `--force-recreate` é necessário: o Nginx só monta a configuração a partir do template quando o container sobe, e um
+> `up -d` simples não o recria quando só o conteúdo do arquivo mudou. Os outros sistemas ficam 1 a 2 s fora do ar.
 
 ## 3. Primeira instalação na VPS
 
@@ -92,7 +95,7 @@ Só os containers que mudaram são recriados. O banco fica no volume e as migrat
 chmod +x docker/vps/backup.sh
 sudo crontab -e
 # adicione:
-55 3 * * * /opt/disc/docker/vps/backup.sh >> /var/log/disc-backup.log 2>&1
+0 4 * * * /opt/disc/docker/vps/backup.sh >> /var/log/disc-backup.log 2>&1
 ```
 
 ## Comandos úteis

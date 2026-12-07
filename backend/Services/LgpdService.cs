@@ -22,6 +22,7 @@ public class LgpdService(ColaboradorRepository colaboradores, IConfiguration con
         var colaborador = await colaboradores.ObterParaAnonimizarAsync(colaboradorId)
                           ?? throw new NaoEncontradoException("Colaborador não encontrado.");
         if (colaborador.AnonimizadoEm is not null) throw new RegraNegocioException("Este colaborador já foi anonimizado.");
+        if (colaborador.Ativo) throw new RegraNegocioException("Inative o colaborador antes de anonimizar: a anonimização não pode ser desfeita.");
         Anonimizar(colaborador);
         await colaboradores.SalvarAsync();
     }

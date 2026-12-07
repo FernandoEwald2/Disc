@@ -44,6 +44,15 @@ public class LgpdTests
         await avaliacoes.ResponderAsync(avaliacao.Token, AvaliacaoServiceTests.RespostasPerfilC(db));
         var pendente = await avaliacoes.CriarAsync(new AvaliacaoCriarRequest { ColaboradorId = colaborador.Id }, "rh");
 
+        // Pessoa ativa é recusada e nada muda
+        await Assert.ThrowsAsync<RegraNegocioException>(() => Lgpd(db, TimeProvider.System).AnonimizarAsync(colaborador.Id));
+        db.ChangeTracker.Clear();
+        colaborador = db.Colaboradores.Single();
+        Assert.Equal("Ana Lima", colaborador.Nome);
+        Assert.Null(colaborador.AnonimizadoEm);
+
+        colaborador.Ativo = false;
+        db.SaveChanges();
         await Lgpd(db, TimeProvider.System).AnonimizarAsync(colaborador.Id);
 
         db.ChangeTracker.Clear();
@@ -94,6 +103,7 @@ public class LgpdTests
         await service.AlterarStatusAsync(colaborador.Id, true);
         Assert.Null(db.Colaboradores.Single().InativadoEm);
 
+        await service.AlterarStatusAsync(colaborador.Id, false);
         await Lgpd(db, TimeProvider.System).AnonimizarAsync(colaborador.Id);
         await Assert.ThrowsAsync<RegraNegocioException>(() => service.AlterarStatusAsync(colaborador.Id, true));
     }
