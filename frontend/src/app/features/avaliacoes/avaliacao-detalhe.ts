@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
-import { AvaliacaoDetalhe } from '../../core/models';
+import { AderenciaCargo, AvaliacaoDetalhe } from '../../core/models';
 import { NotificacaoService } from '../../core/notificacao.service';
 import { BadgePerfil, BadgeStatus } from '../../shared/badges';
 import { CompartilharLink } from '../../shared/compartilhar-link';
@@ -79,11 +79,47 @@ import { GraficoDisc } from '../../shared/grafico-disc';
               </div>
             </div>
           }
+          @if (aderencias().length) {
+            <div class="col-12">
+              <div class="card">
+                <div class="card-body">
+                  <h3 class="h6 mb-1"><i class="bi bi-bullseye text-primary me-2"></i>Aderência aos cargos</h3>
+                  <p class="small text-body-secondary">Quanto o resultado se aproxima do perfil ideal definido para cada cargo.</p>
+                  @for (a of aderencias(); track a.cargoId) {
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                      <div class="flex-grow-1" style="min-width: 0">
+                        <div class="d-flex justify-content-between small">
+                          <span class="text-truncate">
+                            <a [routerLink]="['/painel/cargos', a.cargoId]">{{ a.nome }}</a>
+                            <span class="text-body-secondary"> · perfil {{ a.perfilIdeal }}</span>
+                          </span>
+                          <strong>{{ a.aderencia }}%</strong>
+                        </div>
+                        <div class="progress" style="height: 8px">
+                          <div class="progress-bar" [class]="corAderencia(a.aderencia)" [style.width.%]="a.aderencia"></div>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
           <div class="col-12">
-            <p class="small text-body-secondary mb-0">
-              O DISC descreve tendências de comportamento e não mede competência, inteligência ou caráter.
-              Use o resultado como apoio a conversas de desenvolvimento, nunca como critério único de decisão.
-            </p>
+            <div class="alert alert-light border small mb-0">
+              <div class="fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i>Sobre este relatório</div>
+              <p class="mb-1">
+                O questionário é baseado no modelo DISC, mas é uma versão própria e <strong>não é um instrumento psicológico validado
+                cientificamente</strong>. Ele descreve tendências de comportamento no trabalho e não mede competência, inteligência ou caráter.
+              </p>
+              <p class="mb-0">
+                Use o resultado como <strong>apoio à decisão, não como diagnóstico</strong>: em conversas de desenvolvimento e
+                junto com entrevista e histórico, nunca como critério único para contratar, promover ou desligar.
+                @if (d.avaliacao.consentimentoEm) {
+                  Termo de consentimento aceito em {{ d.avaliacao.consentimentoEm | date: 'dd/MM/yyyy HH:mm' }}.
+                }
+              </p>
+            </div>
           </div>
         </div>
       } @else if (d.avaliacao.status === 'Pendente') {
@@ -102,9 +138,20 @@ export class AvaliacaoDetalhePage {
   private notificacao = inject(NotificacaoService);
   readonly id = input.required<string>();
   protected dados = signal<AvaliacaoDetalhe | null>(null);
+  protected aderencias = signal<AderenciaCargo[]>([]);
 
   ngOnInit() {
-    this.api.avaliacao(this.id()).subscribe({ next: (d) => this.dados.set(d), error: (e) => this.notificacao.erro(e) });
+    this.api.avaliacao(this.id()).subscribe({
+      next: (d) => {
+        this.dados.set(d);
+        if (d.resultado) this.api.aderenciaAvaliacao(this.id()).subscribe((a) => this.aderencias.set(a));
+      },
+      error: (e) => this.notificacao.erro(e),
+    });
+  }
+
+  protected corAderencia(valor: number) {
+    return valor >= 80 ? 'bg-success' : valor >= 65 ? 'bg-warning' : 'bg-danger';
   }
 
   imprimir() {

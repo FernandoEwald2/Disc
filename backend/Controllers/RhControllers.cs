@@ -54,7 +54,7 @@ public class DepartamentosController(DepartamentoService service) : ControllerBa
 [ApiController]
 [Route("api/colaboradores")]
 [Authorize(Roles = PerfisSistema.AdminOuRh)]
-public class ColaboradoresController(ColaboradorService service) : ControllerBase
+public class ColaboradoresController(ColaboradorService service, LgpdService lgpd) : ControllerBase
 {
     [HttpGet]
     public async Task<PagedResponse<ColaboradorResponse>> Listar([FromQuery] ColaboradorFiltro filtro) => await service.ListarAsync(filtro);
@@ -78,12 +78,23 @@ public class ColaboradoresController(ColaboradorService service) : ControllerBas
         await service.AlterarStatusAsync(id, request.Ativo);
         return NoContent();
     }
+
+    /// <summary>
+    /// LGPD: apaga nome, e-mail, CPF, telefone e as respostas detalhadas, cancela avaliações pendentes e inativa.
+    /// O perfil DISC continua só nas estatísticas. Não pode ser desfeito.
+    /// </summary>
+    [HttpPost("{id:guid}/anonimizar")]
+    public async Task<IActionResult> Anonimizar(Guid id)
+    {
+        await lgpd.AnonimizarAsync(id);
+        return NoContent();
+    }
 }
 
 [ApiController]
 [Route("api/avaliacoes")]
 [Authorize(Roles = PerfisSistema.AdminOuRh)]
-public class AvaliacoesController(AvaliacaoService service) : ControllerBase
+public class AvaliacoesController(AvaliacaoService service, CargoService cargos) : ControllerBase
 {
     [HttpGet]
     public async Task<PagedResponse<AvaliacaoResponse>> Listar([FromQuery] AvaliacaoFiltro filtro) => await service.ListarAsync(filtro);
@@ -100,6 +111,10 @@ public class AvaliacoesController(AvaliacaoService service) : ControllerBase
         return CreatedAtAction(nameof(Obter), new { id = avaliacao.Id }, avaliacao);
     }
 
+    /// <summary>Aderência da avaliação (concluída) a cada cargo ativo, da maior para a menor.</summary>
+    [HttpGet("{id:guid}/aderencia")]
+    public async Task<List<AderenciaCargo>> Aderencia(Guid id) => await cargos.AderenciaDaAvaliacaoAsync(id);
+
     [HttpPost("{id:guid}/cancelar")]
     public async Task<IActionResult> Cancelar(Guid id)
     {
@@ -115,4 +130,39 @@ public class DashboardController(DashboardService service) : ControllerBase
 {
     [HttpGet]
     public async Task<DashboardResponse> Obter() => await service.ObterAsync();
+}
+
+[ApiController]
+[Route("api/cargos")]
+[Authorize(Roles = PerfisSistema.AdminOuRh)]
+public class CargosController(CargoService service) : ControllerBase
+{
+    /// <summary>Lista os cargos. Com empresaId traz os da empresa e os que valem para todas.</summary>
+    [HttpGet]
+    public async Task<List<CargoResponse>> Listar([FromQuery] Guid? empresaId, [FromQuery] string? busca, [FromQuery] bool? ativo) =>
+        await service.ListarAsync(empresaId, busca, ativo);
+
+    [HttpGet("{id:guid}")]
+    public async Task<CargoResponse> Obter(Guid id) => await service.ObterAsync(id);
+
+    [HttpPost]
+    public async Task<IActionResult> Criar(CargoRequest request)
+    {
+        var cargo = await service.CriarAsync(request);
+        return CreatedAtAction(nameof(Obter), new { id = cargo.Id }, cargo);
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<CargoResponse> Atualizar(Guid id, CargoRequest request) => await service.AtualizarAsync(id, request);
+
+    [HttpPatch("{id:guid}/status")]
+    public async Task<IActionResult> AlterarStatus(Guid id, AlterarStatusRequest request)
+    {
+        await service.AlterarStatusAsync(id, request.Ativo);
+        return NoContent();
+    }
+
+    /// <summary>Pessoas avaliadas ordenadas pela aderência ao perfil ideal do cargo.</summary>
+    [HttpGet("{id:guid}/ranking")]
+    public async Task<RankingResponse> Ranking(Guid id, [FromQuery] RankingFiltro filtro) => await service.RankingAsync(id, filtro);
 }

@@ -87,6 +87,7 @@ export interface Colaborador {
   criadoEm: string;
   ultimoPerfil?: string | null;
   ultimaAvaliacaoEm?: string | null;
+  anonimizadoEm?: string | null;
 }
 
 export interface ColaboradorRequest {
@@ -116,6 +117,7 @@ export interface Avaliacao {
   expiraEm: string;
   concluidaEm?: string | null;
   perfil?: string | null;
+  consentimentoEm?: string | null;
 }
 
 export interface FatorResultado {
@@ -146,6 +148,7 @@ export interface Questionario {
   nomeColaborador: string;
   empresaNome: string;
   expiraEm: string;
+  mesesRetencao: number;
   questoes: { id: number; ordem: number; alternativas: { id: number; texto: string }[] }[];
 }
 
@@ -164,6 +167,65 @@ export interface Dashboard {
   distribuicaoPerfis: { fator: string; nome: string; total: number }[];
   porDepartamento: { departamentoId?: string | null; departamento: string; empresa: string; avaliados: number; d: number; i: number; s: number; c: number }[];
   ultimasConcluidas: Avaliacao[];
+}
+
+export interface Percentuais {
+  d: number;
+  i: number;
+  s: number;
+  c: number;
+}
+
+export interface Cargo {
+  id: string;
+  empresaId?: string | null;
+  empresaNome?: string | null;
+  nome: string;
+  descricao?: string | null;
+  idealD: number;
+  idealI: number;
+  idealS: number;
+  idealC: number;
+  perfilIdeal: string;
+  ativo: boolean;
+  criadoEm: string;
+}
+
+export interface CargoRequest {
+  empresaId: string | null;
+  nome: string;
+  descricao: string | null;
+  idealD: number;
+  idealI: number;
+  idealS: number;
+  idealC: number;
+}
+
+export interface RankingItem {
+  colaboradorId: string;
+  nome: string;
+  tipo: TipoColaborador;
+  empresaNome: string;
+  departamentoNome?: string | null;
+  avaliacaoId: string;
+  perfil: string;
+  concluidaEm: string;
+  aderencia: number;
+  percentuais: Percentuais;
+}
+
+export interface Ranking {
+  cargo: Cargo;
+  itens: RankingItem[];
+}
+
+export interface AderenciaCargo {
+  cargoId: string;
+  nome: string;
+  empresaNome?: string | null;
+  perfilIdeal: string;
+  aderencia: number;
+  ideal: Percentuais;
 }
 
 export const NOMES_FATORES: Record<string, string> = {

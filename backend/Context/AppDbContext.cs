@@ -17,6 +17,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<DiscAlternativa> DiscAlternativas => Set<DiscAlternativa>();
     public DbSet<Avaliacao> Avaliacoes => Set<Avaliacao>();
     public DbSet<AvaliacaoResposta> AvaliacaoRespostas => Set<AvaliacaoResposta>();
+    public DbSet<Cargo> Cargos => Set<Cargo>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

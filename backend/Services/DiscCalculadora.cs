@@ -86,6 +86,29 @@ public static class DiscCalculadora
     public static int Percentual(int pontos, int totalQuestoes) =>
         totalQuestoes == 0 ? 0 : (int)Math.Round((pontos + totalQuestoes) * 100.0 / (2 * totalQuestoes));
 
+    public static PercentuaisDisc Percentuais(Avaliacao a, int totalQuestoes) => new(
+        Percentual(a.PontosD ?? 0, totalQuestoes), Percentual(a.PontosI ?? 0, totalQuestoes),
+        Percentual(a.PontosS ?? 0, totalQuestoes), Percentual(a.PontosC ?? 0, totalQuestoes));
+
+    /// <summary>
+    /// Aderência (0 a 100) entre o resultado da pessoa e o perfil ideal do cargo:
+    /// 100 menos a diferença média, em pontos percentuais, dos quatro fatores.
+    /// </summary>
+    public static int Aderencia(PercentuaisDisc real, PercentuaisDisc ideal)
+    {
+        var diferenca = Math.Abs(real.D - ideal.D) + Math.Abs(real.I - ideal.I) + Math.Abs(real.S - ideal.S) + Math.Abs(real.C - ideal.C);
+        return Math.Clamp((int)Math.Round(100 - diferenca / 4.0), 0, 100);
+    }
+
+    /// <summary>Perfil predominante de um cargo: o maior fator, mais o segundo se for alto (50+) e próximo (até 15).</summary>
+    public static string PerfilIdeal(PercentuaisDisc ideal)
+    {
+        var valores = new Dictionary<string, int> { ["D"] = ideal.D, ["I"] = ideal.I, ["S"] = ideal.S, ["C"] = ideal.C };
+        var ordem = Fatores.OrderByDescending(f => valores[f]).ThenBy(f => Array.IndexOf(Fatores, f)).ToList();
+        var (primeiro, segundo) = (ordem[0], ordem[1]);
+        return valores[segundo] >= 50 && valores[primeiro] - valores[segundo] <= 15 ? primeiro + segundo : primeiro;
+    }
+
     public static ResultadoDisc Interpretar(Avaliacao a, int totalQuestoes)
     {
         var pontos = new Dictionary<string, int>

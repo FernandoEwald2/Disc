@@ -6,8 +6,9 @@ namespace Disc.Tests;
 
 public class AvaliacaoServiceTests
 {
-    private static ResponderRequest RespostasPerfilC(Disc.Api.Context.AppDbContext db) => new()
+    internal static ResponderRequest RespostasPerfilC(Disc.Api.Context.AppDbContext db) => new()
     {
+        Consentimento = true,
         Respostas = db.DiscQuestoes.Select(q => q.Id).ToList().Select(id => new RespostaItem
         {
             QuestaoId = id,

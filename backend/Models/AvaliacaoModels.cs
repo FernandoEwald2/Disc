@@ -23,7 +23,7 @@ public class AvaliacaoFiltro : FiltroPaginado
 
 public record AvaliacaoResponse(Guid Id, Guid ColaboradorId, string ColaboradorNome, string ColaboradorEmail,
     string EmpresaNome, string? DepartamentoNome, string? Cargo, string Status, string Token,
-    DateTime CriadoEm, DateTime ExpiraEm, DateTime? ConcluidaEm, string? Perfil);
+    DateTime CriadoEm, DateTime ExpiraEm, DateTime? ConcluidaEm, string? Perfil, DateTime? ConsentimentoEm);
 
 public record FatorResultado(string Fator, string Nome, int Pontos, int Percentual);
 
@@ -36,7 +36,8 @@ public record AvaliacaoDetalheResponse(AvaliacaoResponse Avaliacao, ResultadoDis
 // ---------- Questionário público ----------
 public record AlternativaPublica(int Id, string Texto);
 public record QuestaoPublica(int Id, int Ordem, IReadOnlyList<AlternativaPublica> Alternativas);
-public record QuestionarioResponse(string NomeColaborador, string EmpresaNome, DateTime ExpiraEm, IReadOnlyList<QuestaoPublica> Questoes);
+/// <param name="MesesRetencao">Prazo de guarda informado no termo de consentimento (0 = enquanto houver vínculo).</param>
+public record QuestionarioResponse(string NomeColaborador, string EmpresaNome, DateTime ExpiraEm, int MesesRetencao, IReadOnlyList<QuestaoPublica> Questoes);
 
 public class RespostaItem
 {
@@ -48,6 +49,9 @@ public class RespostaItem
 public class ResponderRequest
 {
     [Required] public List<RespostaItem> Respostas { get; set; } = [];
+
+    /// <summary>O avaliado aceitou o termo de consentimento (LGPD). Obrigatório.</summary>
+    public bool Consentimento { get; set; }
 }
 
 // ---------- Dashboard ----------

@@ -68,4 +68,6 @@ public class DiscRepository(AppDbContext db)
         .Include(q => q.Alternativas)
         .OrderBy(q => q.Ordem)
         .ToListAsync();
+
+    public Task<int> ContarQuestoesAsync() => db.DiscQuestoes.CountAsync();
 }

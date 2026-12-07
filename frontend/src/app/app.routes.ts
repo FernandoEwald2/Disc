@@ -19,6 +19,8 @@ export const routes: Routes = [
       { path: 'colaboradores', canActivate: [perfilGuard], data: RH, loadComponent: () => import('./features/colaboradores/colaboradores').then((m) => m.Colaboradores) },
       { path: 'avaliacoes', canActivate: [perfilGuard], data: RH, loadComponent: () => import('./features/avaliacoes/avaliacoes').then((m) => m.Avaliacoes) },
       { path: 'avaliacoes/:id', canActivate: [perfilGuard], data: RH, loadComponent: () => import('./features/avaliacoes/avaliacao-detalhe').then((m) => m.AvaliacaoDetalhePage) },
+      { path: 'cargos', canActivate: [perfilGuard], data: RH, loadComponent: () => import('./features/cargos/cargos').then((m) => m.Cargos) },
+      { path: 'cargos/:id', canActivate: [perfilGuard], data: RH, loadComponent: () => import('./features/cargos/cargo-ranking').then((m) => m.CargoRanking) },
       { path: 'empresas', canActivate: [perfilGuard], data: RH, loadComponent: () => import('./features/empresas/empresas').then((m) => m.Empresas) },
       { path: 'departamentos', canActivate: [perfilGuard], data: RH, loadComponent: () => import('./features/departamentos/departamentos').then((m) => m.Departamentos) },
       { path: 'usuarios', canActivate: [perfilGuard], data: ADMIN, loadComponent: () => import('./features/usuarios/usuarios').then((m) => m.Usuarios) },

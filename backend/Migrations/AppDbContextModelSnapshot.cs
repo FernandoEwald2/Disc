@@ -40,6 +40,10 @@ namespace Disc.Api.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("concluida_em");
 
+                    b.Property<DateTime?>("ConsentimentoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("consentimento_em");
+
                     b.Property<DateTime>("CriadoEm")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("criado_em");
@@ -143,11 +147,69 @@ namespace Disc.Api.Migrations
                     b.ToTable("avaliacao_respostas", (string)null);
                 });
 
+            modelBuilder.Entity("Disc.Api.Entities.Cargo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ativo");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<string>("Descricao")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("descricao");
+
+                    b.Property<Guid?>("EmpresaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("empresa_id");
+
+                    b.Property<int>("IdealC")
+                        .HasColumnType("integer")
+                        .HasColumnName("ideal_c");
+
+                    b.Property<int>("IdealD")
+                        .HasColumnType("integer")
+                        .HasColumnName("ideal_d");
+
+                    b.Property<int>("IdealI")
+                        .HasColumnType("integer")
+                        .HasColumnName("ideal_i");
+
+                    b.Property<int>("IdealS")
+                        .HasColumnType("integer")
+                        .HasColumnName("ideal_s");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nome");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cargos");
+
+                    b.HasIndex("EmpresaId", "Nome")
+                        .HasDatabaseName("ix_cargos_empresa_id_nome");
+
+                    b.ToTable("cargos", (string)null);
+                });
+
             modelBuilder.Entity("Disc.Api.Entities.Colaborador", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<DateTime?>("AnonimizadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("anonimizado_em");
 
                     b.Property<bool>("Ativo")
                         .HasColumnType("boolean")
@@ -180,6 +242,10 @@ namespace Disc.Api.Migrations
                     b.Property<Guid>("EmpresaId")
                         .HasColumnType("uuid")
                         .HasColumnName("empresa_id");
+
+                    b.Property<DateTime?>("InativadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("inativado_em");
 
                     b.Property<string>("Nome")
                         .IsRequired()
@@ -1377,6 +1443,17 @@ namespace Disc.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_avaliacao_respostas_disc_questoes_questao_id");
+                });
+
+            modelBuilder.Entity("Disc.Api.Entities.Cargo", b =>
+                {
+                    b.HasOne("Disc.Api.Entities.Empresa", "Empresa")
+                        .WithMany()
+                        .HasForeignKey("EmpresaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_cargos_empresas_empresa_id");
+
+                    b.Navigation("Empresa");
                 });
 
             modelBuilder.Entity("Disc.Api.Entities.Colaborador", b =>

@@ -71,6 +71,7 @@ public class AvaliacaoService(
             avaliacao.Colaborador.Nome.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0],
             avaliacao.Colaborador.Empresa.Nome,
             avaliacao.ExpiraEm,
+            Math.Max(0, configuration.GetValue("Lgpd:MesesRetencao", 24)),
             questoes.Select(q => new QuestaoPublica(q.Id, q.Ordem,
                 q.Alternativas.OrderBy(a => a.Ordem).Select(a => new AlternativaPublica(a.Id, a.Texto)).ToList())).ToList());
     }
@@ -78,6 +79,8 @@ public class AvaliacaoService(
     public async Task ResponderAsync(string token, ResponderRequest request)
     {
         var avaliacao = await ObterPendentePorTokenAsync(token);
+        if (!request.Consentimento)
+            throw new RegraNegocioException("Para enviar as respostas é preciso aceitar o termo de consentimento.");
         var questoes = await disc.ListarQuestoesAsync();
         var pontos = DiscCalculadora.Calcular(questoes, request.Respostas);
 
@@ -95,6 +98,7 @@ public class AvaliacaoService(
         avaliacao.Perfil = DiscCalculadora.DefinirPerfil(pontos);
         avaliacao.Status = StatusAvaliacao.Concluida;
         avaliacao.ConcluidaEm = Agora;
+        avaliacao.ConsentimentoEm = Agora;
         await avaliacoes.SalvarAsync();
     }
 
@@ -112,6 +116,6 @@ public class AvaliacaoService(
         var status = a.Status == StatusAvaliacao.Pendente && a.ExpiraEm < Agora ? StatusAvaliacao.Expirada : a.Status;
         return new AvaliacaoResponse(a.Id, a.ColaboradorId, a.Colaborador.Nome, a.Colaborador.Email,
             a.Colaborador.Empresa.Nome, a.Colaborador.Departamento?.Nome, a.Colaborador.Cargo, status, a.Token,
-            a.CriadoEm, a.ExpiraEm, a.ConcluidaEm, a.Perfil);
+            a.CriadoEm, a.ExpiraEm, a.ConcluidaEm, a.Perfil, a.ConsentimentoEm);
     }
 }

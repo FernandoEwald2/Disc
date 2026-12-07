@@ -7,7 +7,7 @@ namespace Disc.Tests;
 public class ColaboradorServiceTests
 {
     private static ColaboradorService Service(Disc.Api.Context.AppDbContext db) =>
-        new(new ColaboradorRepository(db), new EmpresaRepository(db), new DepartamentoRepository(db));
+        new(new ColaboradorRepository(db), new EmpresaRepository(db), new DepartamentoRepository(db), TimeProvider.System);
 
     [Fact]
     public async Task Cpf_e_validado_salvo_sem_mascara_e_devolvido_mascarado()

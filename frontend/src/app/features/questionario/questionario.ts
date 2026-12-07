@@ -49,7 +49,28 @@ type Escolha = { mais?: number; menos?: number };
                 <li>Não existe resposta certa ou errada. Responda pensando em como você age no trabalho.</li>
                 <li>Seu progresso fica salvo neste aparelho caso a página seja fechada.</li>
               </ul>
-              <button class="btn btn-primary w-100 btn-lg" (click)="iniciado.set(true)">{{ respondidas() > 0 ? 'Continuar' : 'Começar' }}</button>
+              <div class="termo border rounded p-3 small bg-body-tertiary mb-3">
+                <div class="fw-semibold mb-2"><i class="bi bi-shield-lock me-1"></i>Termo de consentimento (LGPD)</div>
+                <p class="mb-2">Ao participar, você autoriza a <strong>{{ q.empresaNome }}</strong> a tratar suas respostas para gerar um perfil comportamental, com estas condições:</p>
+                <ul class="mb-0 ps-3">
+                  <li><strong>Finalidade:</strong> apoiar o RH em desenvolvimento, formação de equipes e seleção. O resultado é um apoio à decisão e não é usado sozinho para contratar ou desligar ninguém.</li>
+                  <li><strong>Acesso:</strong> somente a equipe de RH da empresa.</li>
+                  <li><strong>Guarda:</strong>
+                    @if (q.mesesRetencao > 0) {
+                      enquanto houver vínculo ou processo seletivo e por até {{ q.mesesRetencao }} meses depois. Em seguida, seus dados pessoais são anonimizados.
+                    } @else {
+                      enquanto houver vínculo ou processo seletivo. Depois, seus dados pessoais são anonimizados.
+                    }
+                  </li>
+                  <li><strong>Seus direitos:</strong> você pode pedir ao RH, a qualquer momento, acesso ao seu resultado, correção ou exclusão dos seus dados.</li>
+                  <li>A participação é voluntária.</li>
+                </ul>
+              </div>
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="aceite" [checked]="aceite()" (change)="aceitar($any($event.target).checked)" />
+                <label class="form-check-label" for="aceite">Li e aceito o termo de consentimento.</label>
+              </div>
+              <button class="btn btn-primary w-100 btn-lg" [disabled]="!aceite()" (click)="iniciado.set(true)">{{ respondidas() > 0 ? 'Continuar' : 'Começar' }}</button>
             </div></div>
           } @else {
             @let questao = q.questoes[indice()];
@@ -102,6 +123,7 @@ export class QuestionarioPage {
   protected concluido = signal(false);
   protected enviando = signal(false);
   protected indice = signal(0);
+  protected aceite = signal(false);
   protected escolhas = signal<Record<number, Escolha>>({});
   protected respondidas = computed(() => Object.keys(this.escolhas()).filter((id) => this.completo(+id)).length);
 
@@ -109,10 +131,15 @@ export class QuestionarioPage {
     return `disc.respostas.${this.token()}`;
   }
 
+  private get chaveAceite() {
+    return `${this.chave}.aceite`;
+  }
+
   ngOnInit() {
     try {
       this.escolhas.set(JSON.parse(localStorage.getItem(this.chave) ?? '{}'));
     } catch { /* progresso inválido: começa do zero */ }
+    this.aceite.set(localStorage.getItem(this.chaveAceite) === '1');
 
     this.api.questionario(this.token()).subscribe({
       next: (q) => {
@@ -146,14 +173,21 @@ export class QuestionarioPage {
     if (this.completo(questaoId) && this.indice() < total - 1) setTimeout(() => this.indice.update((i) => i + 1), 250);
   }
 
+  aceitar(aceito: boolean) {
+    this.aceite.set(aceito);
+    if (aceito) localStorage.setItem(this.chaveAceite, '1');
+    else localStorage.removeItem(this.chaveAceite);
+  }
+
   enviar() {
     const respostas: RespostaItem[] = Object.entries(this.escolhas()).map(([id, e]) => ({
       questaoId: +id, maisAlternativaId: e.mais!, menosAlternativaId: e.menos!,
     }));
     this.enviando.set(true);
-    this.api.responder(this.token(), respostas).subscribe({
+    this.api.responder(this.token(), respostas, this.aceite()).subscribe({
       next: () => {
         localStorage.removeItem(this.chave);
+        localStorage.removeItem(this.chaveAceite);
         this.concluido.set(true);
       },
       error: (e) => {

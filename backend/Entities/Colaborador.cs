@@ -14,6 +14,12 @@ public class Colaborador : EntityBase
     public string? Cargo { get; set; }
     public string Tipo { get; set; } = TiposColaborador.Colaborador;
 
+    /// <summary>Quando foi inativado (conta o prazo de retenção da LGPD). Nulo enquanto ativo.</summary>
+    public DateTime? InativadoEm { get; set; }
+
+    /// <summary>Quando os dados pessoais foram apagados (LGPD). O perfil continua nas estatísticas.</summary>
+    public DateTime? AnonimizadoEm { get; set; }
+
     public Empresa Empresa { get; set; } = null!;
     public Departamento? Departamento { get; set; }
     public ICollection<Avaliacao> Avaliacoes { get; set; } = new List<Avaliacao>();

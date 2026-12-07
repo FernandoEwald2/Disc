@@ -33,6 +33,9 @@ public class Avaliacao : EntityBase
     public DateTime? ConcluidaEm { get; set; }
     public string? CriadoPor { get; set; }
 
+    /// <summary>Quando o avaliado aceitou o termo de consentimento (LGPD) ao responder.</summary>
+    public DateTime? ConsentimentoEm { get; set; }
+
     /// <summary>Pontuação líquida (escolhas "mais" - escolhas "menos") de cada fator.</summary>
     public int? PontosD { get; set; }
     public int? PontosI { get; set; }

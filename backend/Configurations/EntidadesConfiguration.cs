@@ -106,3 +106,15 @@ public class AvaliacaoRespostaConfiguration : IEntityTypeConfiguration<Avaliacao
         b.HasOne<DiscAlternativa>().WithMany().HasForeignKey(x => x.MenosAlternativaId).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+public class CargoConfiguration : IEntityTypeConfiguration<Cargo>
+{
+    public void Configure(EntityTypeBuilder<Cargo> b)
+    {
+        b.ToTable("cargos");
+        b.Property(x => x.Nome).IsRequired().HasMaxLength(100);
+        b.Property(x => x.Descricao).HasMaxLength(500);
+        b.HasIndex(x => new { x.EmpresaId, x.Nome });
+        b.HasOne(x => x.Empresa).WithMany().HasForeignKey(x => x.EmpresaId).OnDelete(DeleteBehavior.Restrict);
+    }
+}

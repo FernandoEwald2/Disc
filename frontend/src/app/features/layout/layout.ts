@@ -69,6 +69,7 @@ export class Layout {
     { rota: 'dashboard', texto: 'Dashboard', icone: 'bi-speedometer2', perfis: ['admin', 'rh'] },
     { rota: 'colaboradores', texto: 'Colaboradores', icone: 'bi-people', perfis: ['admin', 'rh'] },
     { rota: 'avaliacoes', texto: 'Avaliações DISC', icone: 'bi-clipboard-check', perfis: ['admin', 'rh'] },
+    { rota: 'cargos', texto: 'Cargos e perfil ideal', icone: 'bi-bullseye', perfis: ['admin', 'rh'] },
     { rota: 'empresas', texto: 'Empresas', icone: 'bi-building', perfis: ['admin', 'rh'] },
     { rota: 'departamentos', texto: 'Departamentos', icone: 'bi-diagram-3', perfis: ['admin', 'rh'] },
     { rota: 'usuarios', texto: 'Usuários', icone: 'bi-person-gear', perfis: ['admin'] },

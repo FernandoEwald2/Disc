@@ -76,8 +76,9 @@ import { Paginacao } from '../../shared/paginacao';
                   <tr [class.text-body-secondary]="!c.ativo">
                     <td>
                       <div class="fw-semibold">{{ c.nome }}</div>
-                      <small class="text-body-secondary">{{ c.email }}</small>
+                      @if (!c.anonimizadoEm) { <small class="text-body-secondary">{{ c.email }}</small> }
                       @if (c.tipo === 'Candidato') { <span class="badge text-bg-info ms-1">Candidato</span> }
+                      @if (c.anonimizadoEm) { <span class="badge text-bg-secondary ms-1" [title]="'Dados apagados em ' + (c.anonimizadoEm | date: 'dd/MM/yyyy')">Anonimizado</span> }
                     </td>
                     <td class="d-none d-md-table-cell">{{ c.empresaNome }}<br /><small class="text-body-secondary">{{ c.departamentoNome || '—' }}</small></td>
                     <td class="d-none d-lg-table-cell">{{ c.cargo || '—' }}</td>
@@ -91,10 +92,15 @@ import { Paginacao } from '../../shared/paginacao';
                         <button class="btn btn-sm btn-outline-primary btn-icone me-1" title="Enviar avaliação DISC" (click)="gerarAvaliacao(c)"><i class="bi bi-send"></i></button>
                       }
                       <a class="btn btn-sm btn-outline-secondary btn-icone me-1" title="Histórico de avaliações" routerLink="../avaliacoes" [queryParams]="{ colaboradorId: c.id }"><i class="bi bi-clock-history"></i></a>
-                      <button class="btn btn-sm btn-primary btn-icone me-1" title="Editar" (click)="editar(c)"><i class="bi bi-pencil"></i></button>
-                      <button class="btn btn-sm btn-icone" [class]="c.ativo ? 'btn-danger' : 'btn-success'" [title]="c.ativo ? 'Inativar' : 'Ativar'" (click)="alternarStatus(c)">
-                        <i class="bi" [class]="c.ativo ? 'bi-slash-circle' : 'bi-check-circle'"></i>
-                      </button>
+                      @if (!c.anonimizadoEm) {
+                        <button class="btn btn-sm btn-primary btn-icone me-1" title="Editar" (click)="editar(c)"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-sm btn-icone" [class]="c.ativo ? 'btn-danger' : 'btn-success'" [class.me-1]="!c.ativo" [title]="c.ativo ? 'Inativar' : 'Ativar'" (click)="alternarStatus(c)">
+                          <i class="bi" [class]="c.ativo ? 'bi-slash-circle' : 'bi-check-circle'"></i>
+                        </button>
+                        @if (!c.ativo) {
+                          <button class="btn btn-sm btn-outline-danger btn-icone" title="Anonimizar dados (LGPD)" (click)="anonimizar(c)"><i class="bi bi-eraser"></i></button>
+                        }
+                      }
                     </div></td>
                   </tr>
                 }
@@ -265,6 +271,23 @@ export class Colaboradores {
     this.api.statusColaborador(c.id, !c.ativo).subscribe({
       next: () => {
         this.notificacao.sucesso(c.ativo ? 'Colaborador inativado.' : 'Colaborador ativado.');
+        this.carregar();
+      },
+      error: (e) => this.notificacao.erro(e),
+    });
+  }
+
+  /** LGPD: apaga os dados pessoais de quem saiu da base. O perfil fica só nas estatísticas. */
+  async anonimizar(c: Colaborador) {
+    const ok = await this.confirmacao.perguntar(
+      `Anonimizar ${c.nome}? Nome, e-mail, CPF, telefone e as respostas do questionário serão apagados de vez. ` +
+        'O perfil DISC continua apenas nas estatísticas. Esta ação não pode ser desfeita.',
+      { botao: 'Anonimizar', perigo: true },
+    );
+    if (!ok) return;
+    this.api.anonimizarColaborador(c.id).subscribe({
+      next: () => {
+        this.notificacao.sucesso('Dados anonimizados.');
         this.carregar();
       },
       error: (e) => this.notificacao.erro(e),

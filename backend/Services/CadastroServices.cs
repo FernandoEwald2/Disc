@@ -134,7 +134,7 @@ public class DepartamentoService(DepartamentoRepository departamentos, EmpresaRe
     private static DepartamentoResponse Mapear(Departamento d) => new(d.Id, d.EmpresaId, d.Empresa.Nome, d.Nome, d.Ativo, d.CriadoEm);
 }
 
-public class ColaboradorService(ColaboradorRepository colaboradores, EmpresaRepository empresas, DepartamentoRepository departamentos)
+public class ColaboradorService(ColaboradorRepository colaboradores, EmpresaRepository empresas, DepartamentoRepository departamentos, TimeProvider relogio)
 {
     public async Task<PagedResponse<ColaboradorResponse>> ListarAsync(ColaboradorFiltro filtro)
     {
@@ -157,6 +157,7 @@ public class ColaboradorService(ColaboradorRepository colaboradores, EmpresaRepo
     public async Task<ColaboradorResponse> AtualizarAsync(Guid id, ColaboradorRequest request)
     {
         var colaborador = await colaboradores.ObterPorIdAsync(id) ?? throw new NaoEncontradoException("Colaborador não encontrado.");
+        if (colaborador.AnonimizadoEm is not null) throw new RegraNegocioException("Colaborador anonimizado não pode ser alterado.");
         await Preencher(colaborador, request, criando: false);
         await colaboradores.SalvarAsync();
         return Mapear(colaborador);
@@ -165,7 +166,10 @@ public class ColaboradorService(ColaboradorRepository colaboradores, EmpresaRepo
     public async Task AlterarStatusAsync(Guid id, bool ativo)
     {
         var colaborador = await colaboradores.ObterPorIdAsync(id) ?? throw new NaoEncontradoException("Colaborador não encontrado.");
+        if (colaborador.AnonimizadoEm is not null) throw new RegraNegocioException("Colaborador anonimizado não pode ser reativado.");
+        if (colaborador.Ativo == ativo) return;
         colaborador.Ativo = ativo;
+        colaborador.InativadoEm = ativo ? null : relogio.GetUtcNow().UtcDateTime;
         await colaboradores.SalvarAsync();
     }
 
@@ -208,6 +212,6 @@ public class ColaboradorService(ColaboradorRepository colaboradores, EmpresaRepo
     {
         var ultima = c.Avaliacoes.Where(a => a.Status == StatusAvaliacao.Concluida).MaxBy(a => a.ConcluidaEm);
         return new(c.Id, c.EmpresaId, c.Empresa.Nome, c.DepartamentoId, c.Departamento?.Nome, c.Nome, c.Email,
-            Documentos.MascararCpf(c.Cpf), c.Telefone, c.Cargo, c.Tipo, c.Ativo, c.CriadoEm, ultima?.Perfil, ultima?.ConcluidaEm);
+            Documentos.MascararCpf(c.Cpf), c.Telefone, c.Cargo, c.Tipo, c.Ativo, c.CriadoEm, ultima?.Perfil, ultima?.ConcluidaEm, c.AnonimizadoEm);
     }
 }

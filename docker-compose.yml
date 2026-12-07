@@ -52,6 +52,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no .env (openssl rand -base64 48)}
       ADMIN_SENHA_INICIAL: ${ADMIN_SENHA_INICIAL:-}
       Avaliacao__DiasValidadePadrao: ${AVALIACAO_DIAS_VALIDADE:-7}
+      Lgpd__MesesRetencao: ${LGPD_MESES_RETENCAO:-24}
       Swagger__Habilitado: ${SWAGGER_HABILITADO:-false}
       TZ: America/Sao_Paulo
     healthcheck:

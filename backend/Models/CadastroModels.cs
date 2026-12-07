@@ -95,4 +95,4 @@ public class ColaboradorFiltro : FiltroPaginado
 /// <summary>O CPF nunca é devolvido completo (regra de dados sensíveis).</summary>
 public record ColaboradorResponse(Guid Id, Guid EmpresaId, string EmpresaNome, Guid? DepartamentoId, string? DepartamentoNome,
     string Nome, string Email, string? CpfMascarado, string? Telefone, string? Cargo, string Tipo, bool Ativo, DateTime CriadoEm,
-    string? UltimoPerfil, DateTime? UltimaAvaliacaoEm);
+    string? UltimoPerfil, DateTime? UltimaAvaliacaoEm, DateTime? AnonimizadoEm);

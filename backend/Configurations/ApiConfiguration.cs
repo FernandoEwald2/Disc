@@ -29,6 +29,10 @@ public static class ApiConfiguration
         services.AddScoped<ColaboradorService>();
         services.AddScoped<AvaliacaoService>();
         services.AddScoped<DashboardService>();
+        services.AddScoped<CargoRepository>();
+        services.AddScoped<CargoService>();
+        services.AddScoped<LgpdService>();
+        services.AddHostedService<RetencaoLgpdWorker>();
         return services;
     }
 

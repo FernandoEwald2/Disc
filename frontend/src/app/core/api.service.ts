@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
-  Avaliacao, AvaliacaoDetalhe, Colaborador, ColaboradorRequest, Dashboard, Departamento, Empresa,
+  AderenciaCargo, Avaliacao, AvaliacaoDetalhe, Cargo, CargoRequest, Ranking, Colaborador, ColaboradorRequest, Dashboard, Departamento, Empresa,
   Filtro, Paged, Perfil, Questionario, RespostaItem, Usuario, UsuarioRequest,
 } from './models';
 
@@ -57,15 +57,25 @@ export class ApiService {
   criarColaborador = (r: ColaboradorRequest) => this.http.post<Colaborador>('/api/colaboradores', r);
   atualizarColaborador = (id: string, r: ColaboradorRequest) => this.http.put<Colaborador>(`/api/colaboradores/${id}`, r);
   statusColaborador = (id: string, ativo: boolean) => this.status('colaboradores', id, ativo);
+  anonimizarColaborador = (id: string) => this.http.post<void>(`/api/colaboradores/${id}/anonimizar`, {});
+
+  // Cargos (perfil ideal)
+  cargos = (f: Filtro = {}) => this.http.get<Cargo[]>('/api/cargos', { params: this.params(f) });
+  criarCargo = (r: CargoRequest) => this.http.post<Cargo>('/api/cargos', r);
+  atualizarCargo = (id: string, r: CargoRequest) => this.http.put<Cargo>(`/api/cargos/${id}`, r);
+  statusCargo = (id: string, ativo: boolean) => this.status('cargos', id, ativo);
+  rankingCargo = (id: string, f: Filtro = {}) => this.http.get<Ranking>(`/api/cargos/${id}/ranking`, { params: this.params(f) });
 
   // Avaliações
   avaliacoes = (f: Filtro) => this.http.get<Paged<Avaliacao>>('/api/avaliacoes', { params: this.params(f) });
   avaliacao = (id: string) => this.http.get<AvaliacaoDetalhe>(`/api/avaliacoes/${id}`);
   criarAvaliacao = (colaboradorId: string, diasValidade?: number) =>
     this.http.post<Avaliacao>('/api/avaliacoes', { colaboradorId, diasValidade });
+  aderenciaAvaliacao = (id: string) => this.http.get<AderenciaCargo[]>(`/api/avaliacoes/${id}/aderencia`);
   cancelarAvaliacao = (id: string) => this.http.post<void>(`/api/avaliacoes/${id}/cancelar`, {});
 
   // Questionário público
   questionario = (token: string): Observable<Questionario> => this.http.get<Questionario>(`/api/questionario/${token}`);
-  responder = (token: string, respostas: RespostaItem[]) => this.http.post<void>(`/api/questionario/${token}`, { respostas });
+  responder = (token: string, respostas: RespostaItem[], consentimento: boolean) =>
+    this.http.post<void>(`/api/questionario/${token}`, { respostas, consentimento });
 }

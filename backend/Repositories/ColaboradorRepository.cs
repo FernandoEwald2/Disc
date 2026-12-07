@@ -36,6 +36,15 @@ public class ColaboradorRepository(AppDbContext db)
     public Task<bool> ExisteCpfAsync(string cpf, Guid? ignorarId = null) =>
         db.Colaboradores.AnyAsync(c => c.Cpf == cpf && c.Id != ignorarId);
 
+    public Task<Colaborador?> ObterParaAnonimizarAsync(Guid id) =>
+        db.Colaboradores.Include(c => c.Avaliacoes).ThenInclude(a => a.Respostas).FirstOrDefaultAsync(c => c.Id == id);
+
+    /// <summary>Inativos, ainda não anonimizados, que foram inativados antes da data limite.</summary>
+    public Task<List<Colaborador>> ListarParaRetencaoAsync(DateTime inativadosAntesDe) => db.Colaboradores
+        .Include(c => c.Avaliacoes).ThenInclude(a => a.Respostas)
+        .Where(c => !c.Ativo && c.AnonimizadoEm == null && c.InativadoEm != null && c.InativadoEm < inativadosAntesDe)
+        .ToListAsync();
+
     public Task<int> ContarAtivosAsync() => db.Colaboradores.CountAsync(c => c.Ativo);
 
     public void Adicionar(Colaborador colaborador) => db.Colaboradores.Add(colaborador);
