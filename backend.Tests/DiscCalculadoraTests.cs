@@ -59,6 +59,22 @@ public class DiscCalculadoraTests
     }
 
     [Fact]
+    public void Quatro_fatores_empatados_geram_perfil_equilibrado()
+    {
+        // Cada fator é "mais" em 6 grupos e "menos" em outros 6: tudo se anula
+        string[] f = ["D", "I", "S", "C"];
+        var pontos = DiscCalculadora.Calcular(Questoes, Responder(q => f[q % 4], q => f[(q + 1) % 4]));
+        Assert.All(pontos.Values, p => Assert.Equal(0, p));
+        Assert.Equal("EQ", DiscCalculadora.DefinirPerfil(pontos));
+
+        var resultado = DiscCalculadora.Interpretar(new Avaliacao { PontosD = 0, PontosI = 0, PontosS = 0, PontosC = 0, Perfil = "EQ" }, 24);
+        Assert.Equal("EQ", resultado.Perfil);
+        Assert.StartsWith("Equilibrado", resultado.Titulo);
+        Assert.DoesNotContain("Dominância", resultado.Titulo);
+        Assert.All(resultado.Fatores, x => Assert.Equal(50, x.Percentual));
+    }
+
+    [Fact]
     public void Respostas_incompletas_sao_rejeitadas()
     {
         var respostas = Responder(_ => "D", _ => "S").Take(10).ToList();

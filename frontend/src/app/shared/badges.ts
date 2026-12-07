@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { NOMES_FATORES, StatusAvaliacao } from '../core/models';
+import { NOMES_FATORES, PERFIL_EQUILIBRADO, StatusAvaliacao } from '../core/models';
 
 @Component({
   selector: 'app-badge-perfil',
@@ -13,7 +13,9 @@ import { NOMES_FATORES, StatusAvaliacao } from '../core/models';
 })
 export class BadgePerfil {
   perfil = input<string | null | undefined>();
-  protected titulo = computed(() => [...(this.perfil() ?? '')].map((f) => NOMES_FATORES[f]).join(' + '));
+  protected titulo = computed(() => this.perfil() === PERFIL_EQUILIBRADO
+    ? 'Equilibrado: nenhum fator predomina'
+    : [...(this.perfil() ?? '')].map((f) => NOMES_FATORES[f]).join(' + '));
 }
 
 @Component({

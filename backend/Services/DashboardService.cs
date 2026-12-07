@@ -20,12 +20,16 @@ public class DashboardService(
         var distribuicao = DiscCalculadora.Fatores
             .Select(f => new ContagemPerfil(f, DiscCalculadora.NomeFator(f), atuais.Count(a => a.Perfil?.StartsWith(f) == true)))
             .ToList();
+        var equilibrados = atuais.Count(a => a.Perfil == DiscCalculadora.Equilibrado);
+        if (equilibrados > 0)
+            distribuicao.Add(new ContagemPerfil(DiscCalculadora.Equilibrado, DiscCalculadora.NomeFator(DiscCalculadora.Equilibrado), equilibrados));
 
         var porDepartamento = atuais
             .GroupBy(a => new { a.Colaborador.DepartamentoId, Departamento = a.Colaborador.Departamento?.Nome ?? "Sem departamento", Empresa = a.Colaborador.Empresa.Nome })
             .Select(g => new ResumoDepartamento(g.Key.DepartamentoId, g.Key.Departamento, g.Key.Empresa, g.Count(),
                 g.Count(a => a.Perfil!.StartsWith('D')), g.Count(a => a.Perfil!.StartsWith('I')),
-                g.Count(a => a.Perfil!.StartsWith('S')), g.Count(a => a.Perfil!.StartsWith('C'))))
+                g.Count(a => a.Perfil!.StartsWith('S')), g.Count(a => a.Perfil!.StartsWith('C')),
+                g.Count(a => a.Perfil == DiscCalculadora.Equilibrado)))
             .OrderByDescending(r => r.Avaliados)
             .ToList();
 

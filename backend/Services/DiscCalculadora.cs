@@ -11,6 +11,9 @@ public static class DiscCalculadora
 {
     public static readonly string[] Fatores = ["D", "I", "S", "C"];
 
+    /// <summary>Perfil de quem empatou nos quatro fatores: nenhum predomina.</summary>
+    public const string Equilibrado = "EQ";
+
     private record Descricao(string Nome, string Titulo, string Resumo, string[] Fortes, string[] Atencao,
         string[] Comunicar, string[] Motivadores, string Ambiente);
 
@@ -44,6 +47,13 @@ public static class DiscCalculadora
             ["Traga dados, fatos e evidências", "Seja preciso e organizado", "Dê tempo para análise", "Evite pressão e exageros emocionais"],
             ["Padrões de qualidade claros", "Tempo para fazer bem feito", "Reconhecimento pela competência técnica", "Regras e expectativas definidas"],
             "Organizado, com processos claros, foco em qualidade e pouca improvisação."),
+        [Equilibrado] = new("Equilibrado", "Sem fator predominante",
+            "Os quatro fatores ficaram com a mesma intensidade, então nenhum estilo se destaca. Pode indicar uma pessoa versátil, que se adapta à situação, ou respostas dadas sem um padrão claro. Converse com a pessoa antes de tirar conclusões.",
+            ["Tende a se adaptar a diferentes situações", "Pode transitar entre estilos de trabalho distintos", "Pode ajudar a aproximar perfis diferentes na equipe"],
+            ["O resultado não aponta um estilo preferido", "As preferências precisam ser confirmadas em conversa", "Se o resultado não fizer sentido, vale aplicar a avaliação de novo"],
+            ["Pergunte como a pessoa prefere receber orientações", "Combine objetividade com abertura para o diálogo", "Ajuste a abordagem conforme a reação dela"],
+            ["Pergunte o que mais a motiva no trabalho", "Observe em quais atividades ela se envolve mais"],
+            "Não há um ambiente claramente indicado pelo resultado. Investigue as preferências em entrevista ou conversa individual."),
     };
 
     public static string NomeFator(string fator) => Descricoes[fator].Nome;
@@ -74,13 +84,17 @@ public static class DiscCalculadora
 
     /// <summary>
     /// Fator com maior pontuação; inclui o segundo quando ele também é positivo e está próximo (até 4 pontos).
+    /// Com os quatro empatados, o perfil é equilibrado.
     /// </summary>
     public static string DefinirPerfil(IReadOnlyDictionary<string, int> pontos)
     {
+        if (Empatados(pontos)) return Equilibrado;
         var ordem = Fatores.OrderByDescending(f => pontos[f]).ThenBy(f => Array.IndexOf(Fatores, f)).ToList();
         var (primeiro, segundo) = (ordem[0], ordem[1]);
         return pontos[segundo] > 0 && pontos[primeiro] - pontos[segundo] <= 4 ? primeiro + segundo : primeiro;
     }
+
+    private static bool Empatados(IReadOnlyDictionary<string, int> valores) => Fatores.All(f => valores[f] == valores[Fatores[0]]);
 
     /// <summary>Converte a pontuação (-n a +n) em percentual de 0 a 100.</summary>
     public static int Percentual(int pontos, int totalQuestoes) =>
@@ -100,10 +114,11 @@ public static class DiscCalculadora
         return Math.Clamp((int)Math.Round(100 - diferenca / 4.0), 0, 100);
     }
 
-    /// <summary>Perfil predominante de um cargo: o maior fator, mais o segundo se for alto (50+) e próximo (até 15).</summary>
+    /// <summary>Perfil predominante de um cargo: o maior fator, mais o segundo se for alto (50+) e próximo (até 15). Quatro iguais: equilibrado.</summary>
     public static string PerfilIdeal(PercentuaisDisc ideal)
     {
         var valores = new Dictionary<string, int> { ["D"] = ideal.D, ["I"] = ideal.I, ["S"] = ideal.S, ["C"] = ideal.C };
+        if (Empatados(valores)) return Equilibrado;
         var ordem = Fatores.OrderByDescending(f => valores[f]).ThenBy(f => Array.IndexOf(Fatores, f)).ToList();
         var (primeiro, segundo) = (ordem[0], ordem[1]);
         return valores[segundo] >= 50 && valores[primeiro] - valores[segundo] <= 15 ? primeiro + segundo : primeiro;
@@ -116,8 +131,8 @@ public static class DiscCalculadora
             ["D"] = a.PontosD ?? 0, ["I"] = a.PontosI ?? 0, ["S"] = a.PontosS ?? 0, ["C"] = a.PontosC ?? 0,
         };
         var perfil = a.Perfil ?? DefinirPerfil(pontos);
-        var principal = Descricoes[perfil[..1]];
-        var secundario = perfil.Length > 1 ? Descricoes[perfil[1..2]] : null;
+        var principal = Descricoes[perfil == Equilibrado ? perfil : perfil[..1]];
+        var secundario = perfil != Equilibrado && perfil.Length > 1 ? Descricoes[perfil[1..2]] : null;
 
         var fatores = Fatores.Select(f => new FatorResultado(f, Descricoes[f].Nome, pontos[f], Percentual(pontos[f], totalQuestoes))).ToList();
 

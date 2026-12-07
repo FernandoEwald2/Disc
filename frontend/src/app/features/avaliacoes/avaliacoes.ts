@@ -54,6 +54,7 @@ import { Paginacao } from '../../shared/paginacao';
             <option value="I">I - Influência</option>
             <option value="S">S - Estabilidade</option>
             <option value="C">C - Conformidade</option>
+            <option value="EQ">EQ - Equilibrado</option>
           </select>
         </div>
       </div>

@@ -20,6 +20,7 @@ body { background: #f3f5f8; }
 .fator-I { --cor: var(--disc-i); }
 .fator-S { --cor: var(--disc-s); }
 .fator-C { --cor: var(--disc-c); }
+.fator-E, .fator-EQ { --cor: #{$secondary}; } // perfil equilibrado
 
 .badge-perfil {
   display: inline-flex; align-items: center; justify-content: center;

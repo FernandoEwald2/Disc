@@ -71,7 +71,7 @@ import { BadgePerfil } from '../../shared/badges';
                       <span class="text-body-secondary text-nowrap">{{ dep.avaliados }} avaliado(s)</span>
                     </div>
                     <div class="progress-stacked" style="height: 18px">
-                      @for (f of [{ k: 'D', v: dep.d }, { k: 'I', v: dep.i }, { k: 'S', v: dep.s }, { k: 'C', v: dep.c }]; track f.k) {
+                      @for (f of [{ k: 'D', v: dep.d }, { k: 'I', v: dep.i }, { k: 'S', v: dep.s }, { k: 'C', v: dep.c }, { k: 'EQ', v: dep.equilibrado }]; track f.k) {
                         @if (f.v > 0) {
                           <div class="progress fator-{{ f.k }}" [style.width.%]="(f.v / dep.avaliados) * 100" [title]="f.k + ': ' + f.v">
                             <div class="progress-bar small" style="background: var(--cor)">{{ f.k }}</div>

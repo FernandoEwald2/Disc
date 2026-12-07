@@ -42,7 +42,7 @@ public class Avaliacao : EntityBase
     public int? PontosS { get; set; }
     public int? PontosC { get; set; }
 
-    /// <summary>Perfil predominante, ex.: "D" ou "IS".</summary>
+    /// <summary>Perfil predominante, ex.: "D" ou "IS"; "EQ" quando os quatro fatores empatam.</summary>
     public string? Perfil { get; set; }
 
     public Colaborador Colaborador { get; set; } = null!;

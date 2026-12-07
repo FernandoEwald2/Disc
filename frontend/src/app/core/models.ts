@@ -165,7 +165,7 @@ export interface Dashboard {
   avaliacoesConcluidas: number;
   concluidasUltimos30Dias: number;
   distribuicaoPerfis: { fator: string; nome: string; total: number }[];
-  porDepartamento: { departamentoId?: string | null; departamento: string; empresa: string; avaliados: number; d: number; i: number; s: number; c: number }[];
+  porDepartamento: { departamentoId?: string | null; departamento: string; empresa: string; avaliados: number; d: number; i: number; s: number; c: number; equilibrado: number }[];
   ultimasConcluidas: Avaliacao[];
 }
 
@@ -234,3 +234,6 @@ export const NOMES_FATORES: Record<string, string> = {
   S: 'Estabilidade',
   C: 'Conformidade',
 };
+
+/** Perfil de quem empatou nos quatro fatores. */
+export const PERFIL_EQUILIBRADO = 'EQ';

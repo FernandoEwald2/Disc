@@ -8,7 +8,7 @@ Sistema de apoio ao RH para aplicar e acompanhar a **avaliação de perfil compo
 - **Cadastros:** empresas, departamentos e colaboradores/candidatos. O CPF é validado e exibido sempre mascarado.
 - **Avaliação DISC:** o RH gera um link único com prazo de validade e envia por WhatsApp ou e-mail.
   O colaborador responde pelo celular, sem login: são 24 grupos de 4 palavras, e em cada um ele marca a que MAIS e a que MENOS o descreve.
-- **Resultado:** pontuação por fator, perfil predominante (ex.: `D`, `IS`), pontos fortes, pontos de atenção,
+- **Resultado:** pontuação por fator, perfil predominante (ex.: `D`, `IS`, ou `EQ`, equilibrado, se os quatro empatarem), pontos fortes, pontos de atenção,
   como se comunicar, motivadores e ambiente ideal. O relatório pode ser impresso ou salvo em PDF.
 - **Cargos e perfil ideal:** o RH define a intensidade desejada de cada fator para um cargo ou vaga (há modelos prontos)
   e vê o ranking de aderência de candidatos e colaboradores. O relatório de cada pessoa mostra a aderência a todos os cargos.

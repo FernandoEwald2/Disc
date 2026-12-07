@@ -125,6 +125,7 @@ public class CargoTests
     [InlineData(90, 30, 20, 40, "D")]
     [InlineData(80, 70, 20, 40, "DI")]
     [InlineData(30, 40, 85, 80, "SC")]
+    [InlineData(50, 50, 50, 50, "EQ")]
     public void Perfil_ideal_do_cargo(int d, int i, int s, int c, string esperado) =>
         Assert.Equal(esperado, DiscCalculadora.PerfilIdeal(new PercentuaisDisc(d, i, s, c)));
 

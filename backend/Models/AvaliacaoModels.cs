@@ -57,7 +57,7 @@ public class ResponderRequest
 // ---------- Dashboard ----------
 public record ContagemPerfil(string Fator, string Nome, int Total);
 
-public record ResumoDepartamento(Guid? DepartamentoId, string Departamento, string Empresa, int Avaliados, int D, int I, int S, int C);
+public record ResumoDepartamento(Guid? DepartamentoId, string Departamento, string Empresa, int Avaliados, int D, int I, int S, int C, int Equilibrado);
 
 public record DashboardResponse(int Colaboradores, int Empresas, int AvaliacoesPendentes, int AvaliacoesConcluidas,
     int ConcluidasUltimos30Dias, IReadOnlyList<ContagemPerfil> DistribuicaoPerfis,
