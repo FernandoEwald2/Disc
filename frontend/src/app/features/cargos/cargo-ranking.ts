@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { Departamento, NOMES_FATORES, Ranking } from '../../core/models';
 import { NotificacaoService } from '../../core/notificacao.service';
-import { BadgePerfil } from '../../shared/badges';
+import { BadgePerfil, corAderencia } from '../../shared/badges';
 
 /** Pessoas avaliadas ordenadas pela aderência ao perfil ideal de um cargo. */
 @Component({
@@ -89,7 +89,7 @@ import { BadgePerfil } from '../../shared/badges';
           </table>
         </div>
         <p class="small text-body-secondary mt-3 mb-0">
-          Aderência = 100 menos a diferença média entre o resultado da pessoa e o perfil ideal, nos quatro fatores.
+          Aderência: 100% é igual ao perfil ideal, 50% é quem não tem traço marcante e 0% é o oposto. Os fatores que o cargo mais exige pesam mais.
           Considera a avaliação mais recente de cada pessoa ativa. É um apoio à decisão: combine com entrevista, experiência e competências técnicas.
         </p>
       </div></div>
@@ -130,7 +130,5 @@ export class CargoRanking {
     ];
   }
 
-  protected cor(valor: number) {
-    return valor >= 80 ? 'bg-success' : valor >= 65 ? 'bg-warning' : 'bg-danger';
-  }
+  protected readonly cor = corAderencia;
 }

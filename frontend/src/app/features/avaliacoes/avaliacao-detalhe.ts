@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AderenciaCargo, AvaliacaoDetalhe } from '../../core/models';
 import { NotificacaoService } from '../../core/notificacao.service';
-import { BadgePerfil, BadgeStatus } from '../../shared/badges';
+import { BadgePerfil, BadgeStatus, corAderencia } from '../../shared/badges';
 import { CompartilharLink } from '../../shared/compartilhar-link';
 import { GraficoDisc } from '../../shared/grafico-disc';
 
@@ -84,7 +84,7 @@ import { GraficoDisc } from '../../shared/grafico-disc';
               <div class="card">
                 <div class="card-body">
                   <h3 class="h6 mb-1"><i class="bi bi-bullseye text-primary me-2"></i>Aderência aos cargos</h3>
-                  <p class="small text-body-secondary">Quanto o resultado se aproxima do perfil ideal definido para cada cargo.</p>
+                  <p class="small text-body-secondary">Quanto o resultado se aproxima do perfil ideal de cada cargo: 100% é igual, 50% é sem traço marcante e 0% é o oposto.</p>
                   @for (a of aderencias(); track a.cargoId) {
                     <div class="d-flex align-items-center gap-2 mb-2">
                       <div class="flex-grow-1" style="min-width: 0">
@@ -150,9 +150,7 @@ export class AvaliacaoDetalhePage {
     });
   }
 
-  protected corAderencia(valor: number) {
-    return valor >= 80 ? 'bg-success' : valor >= 65 ? 'bg-warning' : 'bg-danger';
-  }
+  protected readonly corAderencia = corAderencia;
 
   imprimir() {
     window.print();

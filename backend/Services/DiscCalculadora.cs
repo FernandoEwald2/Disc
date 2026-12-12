@@ -105,13 +105,26 @@ public static class DiscCalculadora
         Percentual(a.PontosS ?? 0, totalQuestoes), Percentual(a.PontosC ?? 0, totalQuestoes));
 
     /// <summary>
-    /// Aderência (0 a 100) entre o resultado da pessoa e o perfil ideal do cargo:
-    /// 100 menos a diferença média, em pontos percentuais, dos quatro fatores.
+    /// Aderência (0 a 100) entre o resultado da pessoa e o perfil ideal do cargo: 100 = igual ao ideal,
+    /// 50 = sem traço marcante (tudo em 50%), 0 = oposto ao ideal.
+    /// Cada fator pesa mais quanto mais o ideal se afasta de 50, ou seja, quanto mais o cargo o exige (alto ou baixo).
     /// </summary>
+    /// <remarks>
+    /// Em cargos com ideal quase neutro, a distância de referência tem um mínimo: ali o perfil equilibrado
+    /// combina de verdade (nota acima de 50) e pequenas diferenças não derrubam a nota.
+    /// </remarks>
     public static int Aderencia(PercentuaisDisc real, PercentuaisDisc ideal)
     {
-        var diferenca = Math.Abs(real.D - ideal.D) + Math.Abs(real.I - ideal.I) + Math.Abs(real.S - ideal.S) + Math.Abs(real.C - ideal.C);
-        return Math.Clamp((int)Math.Round(100 - diferenca / 4.0), 0, 100);
+        const int neutro = 50, pesoMinimo = 10;
+        const double referenciaMinima = 20;
+        (int Real, int Ideal)[] fatores = [(real.D, ideal.D), (real.I, ideal.I), (real.S, ideal.S), (real.C, ideal.C)];
+
+        int Peso(int valorIdeal) => pesoMinimo + Math.Abs(valorIdeal - neutro);
+        double pesoTotal = fatores.Sum(f => Peso(f.Ideal));
+        var distancia = fatores.Sum(f => Peso(f.Ideal) * Math.Abs(f.Real - f.Ideal)) / pesoTotal;
+        var distanciaNeutro = fatores.Sum(f => Peso(f.Ideal) * Math.Abs(neutro - f.Ideal)) / pesoTotal;
+
+        return Math.Clamp((int)Math.Round(100 - 50 * distancia / Math.Max(referenciaMinima, distanciaNeutro)), 0, 100);
     }
 
     /// <summary>Perfil predominante de um cargo: o maior fator, mais o segundo se for alto (50+) e próximo (até 15). Quatro iguais: equilibrado.</summary>

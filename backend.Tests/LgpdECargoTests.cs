@@ -114,12 +114,38 @@ public class CargoTests
     private static CargoService Service(Disc.Api.Context.AppDbContext db) =>
         new(new CargoRepository(db), new EmpresaRepository(db), new AvaliacaoRepository(db), new DiscRepository(db));
 
+    private static int Aderencia(int[] real, int[] ideal) =>
+        DiscCalculadora.Aderencia(new PercentuaisDisc(real[0], real[1], real[2], real[3]), new PercentuaisDisc(ideal[0], ideal[1], ideal[2], ideal[3]));
+
+    // Os 4 modelos de cargo oferecidos na tela: liderança, vendas, atendimento e análise
     [Theory]
-    [InlineData(80, 20, 30, 60, 80, 20, 30, 60, 100)]
-    [InlineData(100, 100, 100, 100, 0, 0, 0, 0, 0)]
-    [InlineData(70, 50, 50, 50, 50, 50, 50, 50, 95)]
-    public void Aderencia_e_100_menos_a_diferenca_media(int rd, int ri, int rs, int rc, int id, int ii, int @is, int ic, int esperado) =>
-        Assert.Equal(esperado, DiscCalculadora.Aderencia(new PercentuaisDisc(rd, ri, rs, rc), new PercentuaisDisc(id, ii, @is, ic)));
+    [InlineData(85, 60, 35, 45)]
+    [InlineData(60, 85, 40, 30)]
+    [InlineData(30, 60, 85, 50)]
+    [InlineData(35, 30, 55, 90)]
+    public void Aderencia_vai_de_100_igual_a_50_sem_traco_marcante_e_0_oposto(int d, int i, int s, int c)
+    {
+        int[] ideal = [d, i, s, c];
+        Assert.Equal(100, Aderencia(ideal, ideal));
+        Assert.Equal(50, Aderencia([50, 50, 50, 50], ideal));
+        Assert.Equal(0, Aderencia([100 - d, 100 - i, 100 - s, 100 - c], ideal));
+    }
+
+    [Fact]
+    public void Aderencia_separa_quem_tem_o_perfil_do_cargo_de_quem_nao_tem()
+    {
+        int[] analise = [35, 30, 55, 90], conforme = [40, 35, 55, 70], influente = [55, 70, 45, 30];
+        Assert.Equal(79, Aderencia(conforme, analise));
+        Assert.Equal(20, Aderencia(influente, analise));
+    }
+
+    [Fact]
+    public void Aderencia_a_cargo_neutro_favorece_o_equilibrado_sem_zerar_os_demais()
+    {
+        int[] neutro = [50, 50, 50, 50];
+        Assert.Equal(100, Aderencia(neutro, neutro));
+        Assert.Equal(69, Aderencia([40, 35, 55, 70], neutro));
+    }
 
     [Theory]
     [InlineData(90, 30, 20, 40, "D")]
