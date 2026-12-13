@@ -9,6 +9,11 @@
 # - Banco e API ficam só na rede interna "disc": o Gateway não enxerga nenhum deles.
 
 services:
+  api:
+    environment:
+      # Endereço usado nos links dos e-mails
+      App__Url: ${APP_URL:-https://disc.localinfo.com.br}
+
   web:
     ports: !reset []
     networks: [disc, gateway]

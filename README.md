@@ -7,6 +7,7 @@ Sistema de apoio ao RH para aplicar e acompanhar a **avaliação de perfil compo
 
 - **Cadastros:** empresas, departamentos e colaboradores/candidatos. O CPF é validado e exibido sempre mascarado.
 - **Avaliação DISC:** o RH gera um link único com prazo de validade e envia por WhatsApp ou e-mail.
+  Com o SMTP configurado, o convite sai pelo próprio sistema e quem não respondeu recebe um lembrete 2 dias antes do vencimento.
   O colaborador responde pelo celular, sem login: são 24 grupos de 4 palavras, e em cada um ele marca a que MAIS e a que MENOS o descreve.
 - **Resultado:** pontuação por fator, perfil predominante (ex.: `D`, `IS`, ou `EQ`, equilibrado, se os quatro empatarem), pontos fortes, pontos de atenção,
   como se comunicar, motivadores e ambiente ideal. O relatório pode ser impresso ou salvo em PDF.
@@ -20,7 +21,7 @@ Sistema de apoio ao RH para aplicar e acompanhar a **avaliação de perfil compo
   diária anonimiza quem está inativo há mais de `LGPD_MESES_RETENCAO` meses (padrão 24; 0 desliga).
 - **Aviso sobre o método:** o questionário é uma versão própria baseada no modelo DISC, não um instrumento psicológico validado.
   O relatório deixa claro que o resultado é apoio à decisão, não diagnóstico.
-- **Acesso:** usuários com perfis `admin` (acesso total) e `rh` (cadastros e avaliações). Autenticação com JWT e senhas com hash BCrypt.
+- **Acesso:** usuários com perfis `admin` (acesso total) e `rh` (cadastros e avaliações), com recuperação de senha por e-mail. Autenticação com JWT e senhas com hash BCrypt.
 
 ## Stack
 

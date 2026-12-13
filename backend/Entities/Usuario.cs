@@ -10,6 +10,10 @@ public class Usuario : EntityBase
     /// <summary>Hash BCrypt da senha (o salt fica embutido no próprio hash).</summary>
     public string SenhaHash { get; set; } = null!;
 
+    /// <summary>Hash SHA-256 do código de recuperação de senha enviado por e-mail (uso único).</summary>
+    public string? RecuperacaoHash { get; set; }
+    public DateTime? RecuperacaoExpiraEm { get; set; }
+
     public ICollection<UsuarioPerfil> Perfis { get; set; } = new List<UsuarioPerfil>();
 }
 

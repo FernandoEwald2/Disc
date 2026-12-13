@@ -125,7 +125,7 @@ import { GraficoDisc } from '../../shared/grafico-disc';
       } @else if (d.avaliacao.status === 'Pendente') {
         <div class="card"><div class="card-body">
           <p>O colaborador ainda não respondeu.</p>
-          <app-compartilhar-link [token]="d.avaliacao.token" [nome]="d.avaliacao.colaboradorNome" [emailDestino]="d.avaliacao.colaboradorEmail" />
+          <app-compartilhar-link [avaliacao]="d.avaliacao" />
         </div></div>
       } @else {
         <div class="alert alert-secondary">Esta avaliação não possui resultado.</div>

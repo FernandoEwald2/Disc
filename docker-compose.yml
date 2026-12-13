@@ -51,6 +51,14 @@ services:
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${BANCO_NOME:-disc};Username=${BANCO_USUARIO:-disc};Password=${BANCO_SENHA}"
       JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no .env (openssl rand -base64 48)}
       ADMIN_SENHA_INICIAL: ${ADMIN_SENHA_INICIAL:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      App__Url: ${APP_URL:-http://localhost:${WEB_PORTA:-8096}}
+      Email__SmtpHost: ${SMTP_HOST:-}
+      Email__SmtpPorta: ${SMTP_PORTA:-587}
+      Email__SmtpUsuario: ${SMTP_USUARIO:-}
+      Email__SmtpSenha: ${SMTP_SENHA:-}
+      Email__Remetente: ${EMAIL_REMETENTE:-}
+      Email__LembreteDias: ${LEMBRETE_DIAS:-2}
       Avaliacao__DiasValidadePadrao: ${AVALIACAO_DIAS_VALIDADE:-7}
       Lgpd__MesesRetencao: ${LGPD_MESES_RETENCAO:-24}
       Swagger__Habilitado: ${SWAGGER_HABILITADO:-false}

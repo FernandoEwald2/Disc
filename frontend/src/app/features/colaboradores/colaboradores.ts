@@ -171,7 +171,7 @@ import { Paginacao } from '../../shared/paginacao';
       @if (avaliacaoGerada(); as a) {
         <div class="modal-body">
           <p>Envie o link para <strong>{{ a.colaboradorNome }}</strong>. Ele vale até {{ a.expiraEm | date: 'dd/MM/yyyy' }}.</p>
-          <app-compartilhar-link [token]="a.token" [nome]="a.colaboradorNome" [emailDestino]="a.colaboradorEmail" />
+          <app-compartilhar-link [avaliacao]="a" />
         </div>
         <div class="modal-footer"><button class="btn btn-primary" (click)="avaliacaoGerada.set(null)">Concluir</button></div>
       }

@@ -10,7 +10,10 @@ public class AvaliacaoService(
     ColaboradorRepository colaboradores,
     DiscRepository disc,
     IConfiguration configuration,
-    TimeProvider relogio)
+    TimeProvider relogio,
+    IEnvioEmail envio,
+    ModelosEmail modelos,
+    ILogger<AvaliacaoService> logger)
 {
     private DateTime Agora => relogio.GetUtcNow().UtcDateTime;
 
@@ -49,7 +52,36 @@ public class AvaliacaoService(
         };
         avaliacoes.Adicionar(avaliacao);
         await avaliacoes.SalvarAsync();
+        if (request.EnviarEmail && envio.Ativo) await TentarConvidarAsync(avaliacao);
         return Mapear(avaliacao);
+    }
+
+    /// <summary>Envia (ou reenvia) o convite de uma avaliação pendente por e-mail.</summary>
+    public async Task<AvaliacaoResponse> EnviarConviteAsync(Guid id)
+    {
+        if (!envio.Ativo) throw new RegraNegocioException("O envio de e-mail não está configurado neste sistema.");
+        var avaliacao = await avaliacoes.ObterPorIdAsync(id) ?? throw new NaoEncontradoException("Avaliação não encontrada.");
+        if (avaliacao.Status != StatusAvaliacao.Pendente || avaliacao.ExpiraEm < Agora)
+            throw new RegraNegocioException("Só é possível enviar o convite de avaliações pendentes e dentro do prazo.");
+        if (!await TentarConvidarAsync(avaliacao))
+            throw new RegraNegocioException("Não foi possível enviar o e-mail. Confira o endereço do colaborador ou envie o link por outro meio.");
+        return Mapear(avaliacao);
+    }
+
+    private async Task<bool> TentarConvidarAsync(Avaliacao avaliacao)
+    {
+        try
+        {
+            await envio.EnviarAsync(modelos.Convite(avaliacao));
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Falha ao enviar o convite da avaliação {Id}.", avaliacao.Id);
+            return false;
+        }
+        avaliacao.ConviteEnviadoEm = Agora;
+        await avaliacoes.SalvarAsync();
+        return true;
     }
 
     public async Task CancelarAsync(Guid id)
@@ -116,6 +148,6 @@ public class AvaliacaoService(
         var status = a.Status == StatusAvaliacao.Pendente && a.ExpiraEm < Agora ? StatusAvaliacao.Expirada : a.Status;
         return new AvaliacaoResponse(a.Id, a.ColaboradorId, a.Colaborador.Nome, a.Colaborador.Email,
             a.Colaborador.Empresa.Nome, a.Colaborador.Departamento?.Nome, a.Colaborador.Cargo, status, a.Token,
-            a.CriadoEm, a.ExpiraEm, a.ConcluidaEm, a.Perfil, a.ConsentimentoEm);
+            a.CriadoEm, a.ExpiraEm, a.ConcluidaEm, a.Perfil, a.ConsentimentoEm, a.ConviteEnviadoEm, a.LembreteEnviadoEm);
     }
 }

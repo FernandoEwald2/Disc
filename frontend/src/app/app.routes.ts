@@ -7,6 +7,8 @@ const ADMIN = { perfis: ['admin'] };
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'painel' },
   { path: 'login', loadComponent: () => import('./features/auth/login').then((m) => m.Login) },
+  { path: 'recuperar-senha', loadComponent: () => import('./features/auth/recuperar-senha').then((m) => m.RecuperarSenha) },
+  { path: 'redefinir-senha', loadComponent: () => import('./features/auth/redefinir-senha').then((m) => m.RedefinirSenha) },
   // Rota pública: o colaborador responde o questionário pelo link recebido
   { path: 'responder/:token', loadComponent: () => import('./features/questionario/questionario').then((m) => m.QuestionarioPage) },
   {

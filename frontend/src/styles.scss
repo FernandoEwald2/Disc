@@ -30,6 +30,11 @@ body { background: #f3f5f8; }
 
 .card { border: 0; box-shadow: 0 1px 3px rgba(16, 24, 40, .08); }
 
+.fundo-acesso {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem;
+  background: linear-gradient(135deg, #1f3a5f, #2f6fca);
+}
+
 .pagina-titulo { font-size: 1.35rem; font-weight: 600; margin: 0; }
 
 .table > :not(caption) > * > * { vertical-align: middle; }

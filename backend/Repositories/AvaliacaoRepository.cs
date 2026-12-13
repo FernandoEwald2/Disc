@@ -45,6 +45,13 @@ public class AvaliacaoRepository(AppDbContext db)
     public Task<bool> ExistePendenteAsync(Guid colaboradorId, DateTime agora) =>
         db.Avaliacoes.AnyAsync(a => a.ColaboradorId == colaboradorId && a.Status == StatusAvaliacao.Pendente && a.ExpiraEm >= agora);
 
+    /// <summary>Pendentes convidadas por e-mail antes de <paramref name="convidadasAte"/>, vencendo até <paramref name="vencendoAte"/> e ainda sem lembrete.</summary>
+    public Task<List<Avaliacao>> ListarParaLembreteAsync(DateTime agora, DateTime vencendoAte, DateTime convidadasAte) => Completo()
+        .Where(a => a.Status == StatusAvaliacao.Pendente && a.ExpiraEm > agora && a.ExpiraEm <= vencendoAte
+                    && a.ConviteEnviadoEm != null && a.ConviteEnviadoEm <= convidadasAte && a.LembreteEnviadoEm == null && a.Colaborador.Ativo)
+        .OrderBy(a => a.ExpiraEm)
+        .ToListAsync();
+
     public Task<int> ContarPendentesAsync(DateTime agora) =>
         db.Avaliacoes.CountAsync(a => a.Status == StatusAvaliacao.Pendente && a.ExpiraEm >= agora);
 

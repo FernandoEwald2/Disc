@@ -10,6 +10,10 @@ namespace Disc.Api.Services;
 /// </summary>
 public static class DataSeeder
 {
+    /// <summary>E-mail do administrador inicial: sem ADMIN_EMAIL, fica um fictício e a recuperação de senha não funciona para ele.</summary>
+    private static string EmailInicial() =>
+        Environment.GetEnvironmentVariable("ADMIN_EMAIL") is { Length: > 0 } email ? email.Trim().ToLowerInvariant() : "admin@disc.local";
+
     public static async Task ExecutarAsync(IServiceProvider services)
     {
         using var scope = services.CreateScope();
@@ -31,7 +35,7 @@ public static class DataSeeder
         if (gerada) senha = "Disc" + Convert.ToHexString(RandomNumberGenerator.GetBytes(4)).ToLowerInvariant() + "9";
 
         var admin = await db.Perfis.FirstAsync(p => p.Nome == PerfisSistema.Admin);
-        var usuario = new Usuario { Nome = "Administrador", Login = "admin", Email = "admin@disc.local", SenhaHash = SenhaHelper.Gerar(senha!) };
+        var usuario = new Usuario { Nome = "Administrador", Login = "admin", Email = EmailInicial(), SenhaHash = SenhaHelper.Gerar(senha!) };
         usuario.Perfis.Add(new UsuarioPerfil { Usuario = usuario, Perfil = admin });
         db.Usuarios.Add(usuario);
         await db.SaveChangesAsync();

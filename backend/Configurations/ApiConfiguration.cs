@@ -33,6 +33,12 @@ public static class ApiConfiguration
         services.AddScoped<CargoService>();
         services.AddScoped<LgpdService>();
         services.AddHostedService<RetencaoLgpdWorker>();
+        services.AddSingleton<IEnvioEmail, EnvioEmailSmtp>();
+        services.AddSingleton<ModelosEmail>();
+        services.AddSingleton<FilaEmail>();
+        services.AddHostedService<FilaEmailWorker>();
+        services.AddScoped<LembreteService>();
+        services.AddHostedService<LembreteWorker>();
         return services;
     }
 

@@ -115,6 +115,10 @@ public class AvaliacoesController(AvaliacaoService service, CargoService cargos)
     [HttpGet("{id:guid}/aderencia")]
     public async Task<List<AderenciaCargo>> Aderencia(Guid id) => await cargos.AderenciaDaAvaliacaoAsync(id);
 
+    /// <summary>Envia ou reenvia o convite por e-mail (avaliação pendente).</summary>
+    [HttpPost("{id:guid}/enviar-convite")]
+    public async Task<AvaliacaoResponse> EnviarConvite(Guid id) => await service.EnviarConviteAsync(id);
+
     [HttpPost("{id:guid}/cancelar")]
     public async Task<IActionResult> Cancelar(Guid id)
     {

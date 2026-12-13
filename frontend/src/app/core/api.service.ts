@@ -33,6 +33,9 @@ export class ApiService {
   statusUsuario = (id: string, ativo: boolean) => this.status('usuarios', id, ativo);
   alterarSenha = (senhaAtual: string, novaSenha: string) => this.http.post<void>('/api/auth/alterar-senha', { senhaAtual, novaSenha });
 
+  recuperarSenha = (loginOuEmail: string) => this.http.post<void>('/api/auth/recuperar-senha', { loginOuEmail });
+  redefinirSenha = (token: string, novaSenha: string) => this.http.post<void>('/api/auth/redefinir-senha', { token, novaSenha });
+
   // Perfis
   perfis = () => this.http.get<Perfil[]>('/api/perfis');
   criarPerfil = (r: Partial<Perfil>) => this.http.post<Perfil>('/api/perfis', r);
@@ -69,8 +72,9 @@ export class ApiService {
   // Avaliações
   avaliacoes = (f: Filtro) => this.http.get<Paged<Avaliacao>>('/api/avaliacoes', { params: this.params(f) });
   avaliacao = (id: string) => this.http.get<AvaliacaoDetalhe>(`/api/avaliacoes/${id}`);
-  criarAvaliacao = (colaboradorId: string, diasValidade?: number) =>
-    this.http.post<Avaliacao>('/api/avaliacoes', { colaboradorId, diasValidade });
+  criarAvaliacao = (colaboradorId: string, diasValidade?: number, enviarEmail = false) =>
+    this.http.post<Avaliacao>('/api/avaliacoes', { colaboradorId, diasValidade, enviarEmail });
+  enviarConvite = (id: string) => this.http.post<Avaliacao>(`/api/avaliacoes/${id}/enviar-convite`, {});
   aderenciaAvaliacao = (id: string) => this.http.get<AderenciaCargo[]>(`/api/avaliacoes/${id}/aderencia`);
   cancelarAvaliacao = (id: string) => this.http.post<void>(`/api/avaliacoes/${id}/cancelar`, {});
 

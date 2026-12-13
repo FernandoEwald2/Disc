@@ -35,7 +35,8 @@ public class DashboardService(
 
         var ultimas = concluidas.Take(5).Select(a => new AvaliacaoResponse(a.Id, a.ColaboradorId, a.Colaborador.Nome, a.Colaborador.Email,
             a.Colaborador.Empresa.Nome, a.Colaborador.Departamento?.Nome, a.Colaborador.Cargo, a.Status, a.Token,
-            a.CriadoEm, a.ExpiraEm, a.ConcluidaEm, a.Perfil, a.ConsentimentoEm)).ToList();
+            a.CriadoEm, a.ExpiraEm, a.ConcluidaEm, a.Perfil, a.ConsentimentoEm,
+            a.ConviteEnviadoEm, a.LembreteEnviadoEm)).ToList();
 
         return new DashboardResponse(
             await colaboradores.ContarAtivosAsync(),

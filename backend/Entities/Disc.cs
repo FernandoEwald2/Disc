@@ -33,6 +33,10 @@ public class Avaliacao : EntityBase
     public DateTime? ConcluidaEm { get; set; }
     public string? CriadoPor { get; set; }
 
+    /// <summary>Último envio do convite por e-mail pelo sistema (nulo = link enviado só por fora).</summary>
+    public DateTime? ConviteEnviadoEm { get; set; }
+    public DateTime? LembreteEnviadoEm { get; set; }
+
     /// <summary>Quando o avaliado aceitou o termo de consentimento (LGPD) ao responder.</summary>
     public DateTime? ConsentimentoEm { get; set; }
 

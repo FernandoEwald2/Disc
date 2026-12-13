@@ -2,9 +2,11 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { Avaliacao, Colaborador, Empresa, Paged } from '../../core/models';
 import { NotificacaoService } from '../../core/notificacao.service';
+import { RecursosService } from '../../core/recursos.service';
 import { BadgePerfil, BadgeStatus } from '../../shared/badges';
 import { CompartilharLink } from '../../shared/compartilhar-link';
 import { ConfirmacaoService } from '../../shared/confirmacao';
@@ -129,10 +131,17 @@ import { Paginacao } from '../../shared/paginacao';
         </div>
         <label class="form-label small" for="dias">Validade do link (dias)</label>
         <input id="dias" type="number" min="1" max="90" class="form-control" style="max-width: 120px" [(ngModel)]="diasValidade" />
+        @if (recursos.email()) {
+          <div class="form-check mt-3">
+            <input id="enviarEmail" type="checkbox" class="form-check-input" [(ngModel)]="enviarEmail" />
+            <label class="form-check-label" for="enviarEmail">Enviar o convite por e-mail agora</label>
+            @if (selecionado(); as c) { <div class="small text-body-secondary">{{ c.email }}</div> }
+          </div>
+        }
       </div>
       <div class="modal-footer">
         <button class="btn btn-outline-secondary" (click)="novaAberta.set(false)">Cancelar</button>
-        <button class="btn btn-primary" [disabled]="!selecionado()" (click)="criar()">Gerar link</button>
+        <button class="btn btn-primary" [disabled]="!selecionado() || criando()" (click)="criar()">Gerar link</button>
       </div>
     </app-modal>
 
@@ -141,7 +150,7 @@ import { Paginacao } from '../../shared/paginacao';
       @if (linkAberto(); as a) {
         <div class="modal-body">
           <p>Envie para <strong>{{ a.colaboradorNome }}</strong>. Válido até {{ a.expiraEm | date: 'dd/MM/yyyy' }}.</p>
-          <app-compartilhar-link [token]="a.token" [nome]="a.colaboradorNome" [emailDestino]="a.colaboradorEmail" />
+          <app-compartilhar-link [avaliacao]="a" />
         </div>
         <div class="modal-footer"><button class="btn btn-primary" (click)="linkAberto.set(null)">Fechar</button></div>
       }
@@ -152,6 +161,7 @@ export class Avaliacoes {
   private api = inject(ApiService);
   private notificacao = inject(NotificacaoService);
   private confirmacao = inject(ConfirmacaoService);
+  protected recursos = inject(RecursosService);
 
   // Parâmetros de URL (?status=...&colaboradorId=...&nova=1)
   readonly status = input<string>();
@@ -172,6 +182,8 @@ export class Avaliacoes {
   protected selecionado = signal<Colaborador | null>(null);
   protected buscaColaborador = '';
   protected diasValidade = 7;
+  protected enviarEmail = true;
+  protected criando = signal(false);
   protected linkAberto = signal<Avaliacao | null>(null);
 
   ngOnInit() {
@@ -213,8 +225,12 @@ export class Avaliacoes {
   criar() {
     const c = this.selecionado();
     if (!c) return;
-    this.api.criarAvaliacao(c.id, this.diasValidade).subscribe({
+    const comEmail = this.enviarEmail && this.recursos.email();
+    this.criando.set(true);
+    this.api.criarAvaliacao(c.id, this.diasValidade, comEmail).pipe(finalize(() => this.criando.set(false))).subscribe({
       next: (a) => {
+        if (comEmail && a.conviteEnviadoEm) this.notificacao.sucesso('Convite enviado por e-mail.');
+        if (comEmail && !a.conviteEnviadoEm) this.notificacao.info('O e-mail não saiu. Envie o link por outro meio.');
         this.novaAberta.set(false);
         this.linkAberto.set(a);
         this.carregar(1);

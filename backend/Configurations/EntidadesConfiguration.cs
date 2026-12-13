@@ -13,6 +13,7 @@ public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
         b.Property(x => x.Login).IsRequired().HasMaxLength(100);
         b.Property(x => x.Email).IsRequired().HasMaxLength(150);
         b.Property(x => x.SenhaHash).IsRequired().HasMaxLength(100);
+        b.Property(x => x.RecuperacaoHash).HasMaxLength(64);
         b.HasIndex(x => x.Login).IsUnique();
         b.HasIndex(x => x.Email).IsUnique();
     }

@@ -41,6 +41,9 @@ public class UsuarioService(UsuarioRepository usuarios, PerfilRepository perfis)
         usuario.Nome = request.Nome.Trim();
         usuario.Login = request.Login.Trim().ToLowerInvariant();
         usuario.Email = request.Email.Trim().ToLowerInvariant();
+        // Um link de recuperação em aberto não pode valer para os dados antigos
+        usuario.RecuperacaoHash = null;
+        usuario.RecuperacaoExpiraEm = null;
         if (!string.IsNullOrWhiteSpace(request.Senha))
         {
             SenhaHelper.ValidarForca(request.Senha);

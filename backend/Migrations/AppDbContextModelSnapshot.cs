@@ -17,7 +17,7 @@ namespace Disc.Api.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -44,6 +44,10 @@ namespace Disc.Api.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("consentimento_em");
 
+                    b.Property<DateTime?>("ConviteEnviadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("convite_enviado_em");
+
                     b.Property<DateTime>("CriadoEm")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("criado_em");
@@ -56,6 +60,10 @@ namespace Disc.Api.Migrations
                     b.Property<DateTime>("ExpiraEm")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expira_em");
+
+                    b.Property<DateTime?>("LembreteEnviadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lembrete_enviado_em");
 
                     b.Property<string>("Perfil")
                         .HasMaxLength(4)
@@ -1362,6 +1370,15 @@ namespace Disc.Api.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)")
                         .HasColumnName("nome");
+
+                    b.Property<DateTime?>("RecuperacaoExpiraEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recuperacao_expira_em");
+
+                    b.Property<string>("RecuperacaoHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("recuperacao_hash");
 
                     b.Property<string>("SenhaHash")
                         .IsRequired()

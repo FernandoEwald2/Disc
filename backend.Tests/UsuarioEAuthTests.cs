@@ -14,7 +14,7 @@ public class UsuarioEAuthTests
         db.Perfis.AddRange(admin, rh);
         db.SaveChanges();
         var repo = new UsuarioRepository(db);
-        return (new UsuarioService(repo, new PerfilRepository(db)), new AuthService(repo, new JwtTokenService(TestHelper.Config())), admin, rh);
+        return (new UsuarioService(repo, new PerfilRepository(db)), new AuthService(repo, new JwtTokenService(TestHelper.Config()), new EnvioFalso(), new ModelosEmail(TestHelper.Config()), new FilaEmail(), TimeProvider.System), admin, rh);
     }
 
     private static UsuarioRequest Request(Guid perfilId, string login = "maria", string senha = "Senha123") =>

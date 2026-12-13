@@ -10,6 +10,9 @@ public class AvaliacaoCriarRequest
     /// <summary>Validade do link em dias (padrão da configuração).</summary>
     [Range(1, 90, ErrorMessage = "A validade deve ficar entre 1 e 90 dias.")]
     public int? DiasValidade { get; set; }
+
+    /// <summary>Envia o convite por e-mail ao criar. Se o envio falhar, a avaliação é criada e ConviteEnviadoEm volta nulo.</summary>
+    public bool EnviarEmail { get; set; }
 }
 
 public class AvaliacaoFiltro : FiltroPaginado
@@ -23,7 +26,8 @@ public class AvaliacaoFiltro : FiltroPaginado
 
 public record AvaliacaoResponse(Guid Id, Guid ColaboradorId, string ColaboradorNome, string ColaboradorEmail,
     string EmpresaNome, string? DepartamentoNome, string? Cargo, string Status, string Token,
-    DateTime CriadoEm, DateTime ExpiraEm, DateTime? ConcluidaEm, string? Perfil, DateTime? ConsentimentoEm);
+    DateTime CriadoEm, DateTime ExpiraEm, DateTime? ConcluidaEm, string? Perfil, DateTime? ConsentimentoEm,
+    DateTime? ConviteEnviadoEm, DateTime? LembreteEnviadoEm);
 
 public record FatorResultado(string Fator, string Nome, int Pontos, int Percentual);
 

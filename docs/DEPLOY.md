@@ -56,7 +56,9 @@ No `.env`:
 - **descomente** `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml` (liga o modo VPS);
 - `BANCO_SENHA` → `openssl rand -hex 24`;
 - `JWT_SECRET` → `openssl rand -base64 48`;
-- `ADMIN_SENHA_INICIAL` → senha do usuário `admin` (8+ caracteres, letras e números).
+- `ADMIN_SENHA_INICIAL` → senha do usuário `admin` (8+ caracteres, letras e números);
+- `ADMIN_EMAIL` → seu e-mail, para recuperar a senha do `admin`;
+- `SMTP_HOST` e `EMAIL_REMETENTE` → servidor de e-mail (mesmos valores usados no Gateway). Vazios, o sistema funciona sem enviar e-mail.
 
 Ou gere os segredos direto no terminal:
 

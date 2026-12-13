@@ -14,6 +14,11 @@ public class UsuarioRepository(AppDbContext db)
     public Task<Usuario?> ObterPorLoginAsync(string login) =>
         ComPerfis().FirstOrDefaultAsync(u => u.Login.ToLower() == login.ToLower());
 
+    public Task<Usuario?> ObterPorLoginOuEmailAsync(string valor) =>
+        db.Usuarios.FirstOrDefaultAsync(u => u.Login.ToLower() == valor.ToLower() || u.Email.ToLower() == valor.ToLower());
+
+    public Task<Usuario?> ObterPorRecuperacaoAsync(string hash) => db.Usuarios.FirstOrDefaultAsync(u => u.RecuperacaoHash == hash);
+
     public async Task<(List<Usuario> Itens, int Total)> ListarAsync(FiltroPaginado filtro)
     {
         var query = ComPerfis().AsNoTracking();

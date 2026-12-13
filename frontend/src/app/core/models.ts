@@ -118,6 +118,8 @@ export interface Avaliacao {
   concluidaEm?: string | null;
   perfil?: string | null;
   consentimentoEm?: string | null;
+  conviteEnviadoEm?: string | null;
+  lembreteEnviadoEm?: string | null;
 }
 
 export interface FatorResultado {

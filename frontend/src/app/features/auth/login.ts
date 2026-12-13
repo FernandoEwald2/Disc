@@ -1,14 +1,15 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { NotificacaoService } from '../../core/notificacao.service';
+import { RecursosService } from '../../core/recursos.service';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
-    <main class="min-vh-100 d-flex align-items-center justify-content-center p-3" style="background: linear-gradient(135deg, #1f3a5f, #2f6fca)">
+    <main class="fundo-acesso">
       <div class="card w-100" style="max-width: 400px">
         <div class="card-body p-4">
           <div class="text-center mb-4">
@@ -41,6 +42,7 @@ import { NotificacaoService } from '../../core/notificacao.service';
               Entrar
             </button>
           </form>
+          @if (recursos.email()) { <a class="d-block text-center small mt-3" routerLink="/recuperar-senha">Esqueci minha senha</a> }
         </div>
       </div>
     </main>
@@ -49,6 +51,7 @@ import { NotificacaoService } from '../../core/notificacao.service';
 export class Login {
   private auth = inject(AuthService);
   private router = inject(Router);
+  protected recursos = inject(RecursosService);
 
   protected login = '';
   protected senha = '';
