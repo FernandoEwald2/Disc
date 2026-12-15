@@ -39,7 +39,9 @@ public class UsuarioService(UsuarioRepository usuarios, PerfilRepository perfis)
         await ValidarUnicidadeAsync(request, id);
 
         usuario.Nome = request.Nome.Trim();
-        usuario.Login = request.Login.Trim().ToLowerInvariant();
+        var novoLogin = request.Login.Trim().ToLowerInvariant();
+        if (novoLogin != usuario.Login) usuario.VersaoSessao++; // o token antigo leva o login antigo
+        usuario.Login = novoLogin;
         usuario.Email = request.Email.Trim().ToLowerInvariant();
         // Um link de recuperação em aberto não pode valer para os dados antigos
         usuario.RecuperacaoHash = null;
@@ -48,6 +50,7 @@ public class UsuarioService(UsuarioRepository usuarios, PerfilRepository perfis)
         {
             SenhaHelper.ValidarForca(request.Senha);
             usuario.SenhaHash = SenhaHelper.Gerar(request.Senha);
+            usuario.VersaoSessao++;
         }
 
         var eraAdmin = usuario.Perfis.Any(p => p.Perfil.Nome == PerfisSistema.Admin);
@@ -70,6 +73,7 @@ public class UsuarioService(UsuarioRepository usuarios, PerfilRepository perfis)
             if (!await usuarios.ExisteAdminAtivoAsync(id) && usuario.Perfis.Any(p => p.Perfil.Nome == PerfisSistema.Admin))
                 throw new RegraNegocioException("O sistema precisa de pelo menos um administrador ativo.");
         }
+        if (usuario.Ativo && !ativo) usuario.VersaoSessao++;
         usuario.Ativo = ativo;
         await usuarios.SalvarAsync();
     }

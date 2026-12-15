@@ -14,6 +14,9 @@ public class Usuario : EntityBase
     public string? RecuperacaoHash { get; set; }
     public DateTime? RecuperacaoExpiraEm { get; set; }
 
+    /// <summary>Muda ao trocar a senha, o login ou ao inativar; os tokens com a versão antiga deixam de valer.</summary>
+    public int VersaoSessao { get; set; }
+
     public ICollection<UsuarioPerfil> Perfis { get; set; } = new List<UsuarioPerfil>();
 }
 

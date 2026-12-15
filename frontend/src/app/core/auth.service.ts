@@ -27,12 +27,17 @@ export class AuthService {
   }
 
   login(login: string, senha: string): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>('/api/auth/login', { login, senha }).pipe(
-      tap((sessao) => {
-        localStorage.setItem(CHAVE, JSON.stringify(sessao));
-        this.sessao.set(sessao);
-      }),
-    );
+    return this.http.post<LoginResponse>('/api/auth/login', { login, senha }).pipe(tap((sessao) => this.guardar(sessao)));
+  }
+
+  /** Troca a senha; a API encerra os outros logins e devolve um novo para este navegador. */
+  alterarSenha(senhaAtual: string, novaSenha: string): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>('/api/auth/alterar-senha', { senhaAtual, novaSenha }).pipe(tap((sessao) => this.guardar(sessao)));
+  }
+
+  private guardar(sessao: LoginResponse) {
+    localStorage.setItem(CHAVE, JSON.stringify(sessao));
+    this.sessao.set(sessao);
   }
 
   logout(): void {

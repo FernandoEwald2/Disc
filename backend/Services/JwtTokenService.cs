@@ -32,6 +32,7 @@ public class JwtTokenService(IConfiguration configuration)
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new("uid", usuario.Id.ToString()),
             new("nome", usuario.Nome),
+            new(SessaoValidador.Claim, usuario.VersaoSessao.ToString()),
         };
         claims.AddRange(perfis.Select(p => new Claim("role", p)));
 

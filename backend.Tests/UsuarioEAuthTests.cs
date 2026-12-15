@@ -97,4 +97,49 @@ public class UsuarioEAuthTests
 
         Assert.NotNull(await auth.LoginAsync(new LoginRequest { Login = "maria", Senha = "NovaSenha1" }));
     }
+
+    private static async Task<bool> Valido(Disc.Api.Context.AppDbContext db, string token) =>
+        await new SessaoValidador(db).ValidoAsync(new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(
+            new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().ReadJwtToken(token).Claims)));
+
+    [Fact]
+    public async Task Trocar_senha_encerra_os_outros_logins_e_renova_o_de_quem_trocou()
+    {
+        using var db = TestHelper.NovoContexto();
+        var (usuarios, auth, _, rh) = Montar(db);
+        await usuarios.CriarAsync(Request(rh.Id));
+        var outroAparelho = (await auth.LoginAsync(new LoginRequest { Login = "maria", Senha = "Senha123" }))!.Token;
+        Assert.True(await Valido(db, outroAparelho));
+
+        var novo = await auth.AlterarSenhaAsync("maria", new AlterarSenhaRequest { SenhaAtual = "Senha123", NovaSenha = "NovaSenha1" });
+        Assert.False(await Valido(db, outroAparelho));
+        Assert.True(await Valido(db, novo.Token));
+    }
+
+    [Fact]
+    public async Task Senha_trocada_pelo_admin_inativacao_ou_novo_login_encerram_a_sessao()
+    {
+        using var db = TestHelper.NovoContexto();
+        var (usuarios, auth, _, rh) = Montar(db);
+        var maria = await usuarios.CriarAsync(Request(rh.Id));
+        async Task<string> Entrar(string login = "maria", string senha = "Senha123") => (await auth.LoginAsync(new LoginRequest { Login = login, Senha = senha }))!.Token;
+
+        var token = await Entrar();
+        await usuarios.AtualizarAsync(maria.Id, Request(rh.Id, senha: ""));
+        Assert.True(await Valido(db, token)); // salvar sem mudar senha nem login mantém o acesso
+
+        await usuarios.AtualizarAsync(maria.Id, Request(rh.Id, senha: "Trocada123"));
+        Assert.False(await Valido(db, token));
+
+        token = await Entrar(senha: "Trocada123");
+        await usuarios.AtualizarAsync(maria.Id, Request(rh.Id, "maria.silva", senha: ""));
+        Assert.False(await Valido(db, token));
+
+        token = await Entrar("maria.silva", "Trocada123");
+        await usuarios.AlterarStatusAsync(maria.Id, false, "chefe");
+        Assert.False(await Valido(db, token));
+        await usuarios.AlterarStatusAsync(maria.Id, true, "chefe");
+        Assert.False(await Valido(db, token)); // reativar não revive o login antigo
+        Assert.True(await Valido(db, await Entrar("maria.silva", "Trocada123")));
+    }
 }

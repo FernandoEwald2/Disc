@@ -43,12 +43,9 @@ public class AuthController(AuthService auth, IEnvioEmail envio) : ControllerBas
         return NoContent();
     }
 
-    /// <summary>Altera a senha do usuário logado.</summary>
+    /// <summary>Altera a senha do usuário logado. Os outros logins dele são encerrados; este recebe um token novo.</summary>
     [Authorize]
     [HttpPost("alterar-senha")]
-    public async Task<IActionResult> AlterarSenha(AlterarSenhaRequest request)
-    {
+    public async Task<LoginResponse> AlterarSenha(AlterarSenhaRequest request) =>
         await auth.AlterarSenhaAsync(User.Identity!.Name!, request);
-        return NoContent();
-    }
 }

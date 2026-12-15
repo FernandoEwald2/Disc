@@ -19,13 +19,18 @@ public class AuthService(UsuarioRepository usuarios, JwtTokenService jwt, IEnvio
         var usuario = await usuarios.ObterPorLoginAsync(request.Login.Trim());
         if (usuario is null || !usuario.Ativo || !SenhaHelper.Verificar(request.Senha, usuario.SenhaHash))
             return null;
+        return Sessao(usuario);
+    }
 
+    private LoginResponse Sessao(Usuario usuario)
+    {
         var perfis = usuario.Perfis.Where(p => p.Perfil.Ativo).Select(p => p.Perfil.Nome.ToLowerInvariant()).ToList();
         var (token, expiraEm) = jwt.Gerar(usuario, perfis);
         return new LoginResponse(token, expiraEm, usuario.Nome, usuario.Login, perfis);
     }
 
-    public async Task AlterarSenhaAsync(string login, AlterarSenhaRequest request)
+    /// <summary>Troca a senha, encerra os outros logins do usuário e devolve um login novo para quem trocou.</summary>
+    public async Task<LoginResponse> AlterarSenhaAsync(string login, AlterarSenhaRequest request)
     {
         var usuario = await usuarios.ObterPorLoginAsync(login) ?? throw new NaoEncontradoException();
         if (!SenhaHelper.Verificar(request.SenhaAtual, usuario.SenhaHash))
@@ -33,6 +38,7 @@ public class AuthService(UsuarioRepository usuarios, JwtTokenService jwt, IEnvio
         SenhaHelper.ValidarForca(request.NovaSenha);
         TrocarSenha(usuario, request.NovaSenha);
         await usuarios.SalvarAsync();
+        return Sessao(usuario);
     }
 
     /// <summary>
@@ -74,6 +80,7 @@ public class AuthService(UsuarioRepository usuarios, JwtTokenService jwt, IEnvio
         usuario.SenhaHash = SenhaHelper.Gerar(novaSenha);
         usuario.RecuperacaoHash = null;
         usuario.RecuperacaoExpiraEm = null;
+        usuario.VersaoSessao++;
     }
 
     private static string HashToken(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));

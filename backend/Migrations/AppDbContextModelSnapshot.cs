@@ -1386,6 +1386,10 @@ namespace Disc.Api.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("senha_hash");
 
+                    b.Property<int>("VersaoSessao")
+                        .HasColumnType("integer")
+                        .HasColumnName("versao_sessao");
+
                     b.HasKey("Id")
                         .HasName("pk_usuarios");
 

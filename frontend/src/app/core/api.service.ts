@@ -31,7 +31,6 @@ export class ApiService {
   criarUsuario = (r: UsuarioRequest) => this.http.post<Usuario>('/api/usuarios', r);
   atualizarUsuario = (id: string, r: UsuarioRequest) => this.http.put<Usuario>(`/api/usuarios/${id}`, r);
   statusUsuario = (id: string, ativo: boolean) => this.status('usuarios', id, ativo);
-  alterarSenha = (senhaAtual: string, novaSenha: string) => this.http.post<void>('/api/auth/alterar-senha', { senhaAtual, novaSenha });
 
   recuperarSenha = (loginOuEmail: string) => this.http.post<void>('/api/auth/recuperar-senha', { loginOuEmail });
   redefinirSenha = (token: string, novaSenha: string) => this.http.post<void>('/api/auth/redefinir-senha', { token, novaSenha });

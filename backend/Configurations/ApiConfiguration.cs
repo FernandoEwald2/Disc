@@ -21,6 +21,7 @@ public static class ApiConfiguration
         services.AddScoped<AvaliacaoRepository>();
         services.AddScoped<DiscRepository>();
         services.AddScoped<JwtTokenService>();
+        services.AddScoped<SessaoValidador>();
         services.AddScoped<AuthService>();
         services.AddScoped<UsuarioService>();
         services.AddScoped<PerfilService>();
@@ -60,6 +61,15 @@ public static class ApiConfiguration
                 NameClaimType = "sub",
                 RoleClaimType = "role",
                 ClockSkew = TimeSpan.FromMinutes(1),
+            };
+            o.Events = new JwtBearerEvents
+            {
+                // Login encerrado por troca de senha, mudança de login ou inativação: responde 401
+                OnTokenValidated = async ctx =>
+                {
+                    var validador = ctx.HttpContext.RequestServices.GetRequiredService<SessaoValidador>();
+                    if (!await validador.ValidoAsync(ctx.Principal!)) ctx.Fail("Sessão encerrada.");
+                },
             };
         });
         services.AddAuthorization();

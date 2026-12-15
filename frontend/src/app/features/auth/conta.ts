@@ -1,6 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { NotificacaoService } from '../../core/notificacao.service';
 
@@ -37,7 +36,6 @@ import { NotificacaoService } from '../../core/notificacao.service';
 })
 export class Conta {
   protected auth = inject(AuthService);
-  private api = inject(ApiService);
   private notificacao = inject(NotificacaoService);
   protected atual = '';
   protected nova = '';
@@ -50,9 +48,9 @@ export class Conta {
       return;
     }
     this.salvando.set(true);
-    this.api.alterarSenha(this.atual, this.nova).subscribe({
+    this.auth.alterarSenha(this.atual, this.nova).subscribe({
       next: () => {
-        this.notificacao.sucesso('Senha alterada.');
+        this.notificacao.sucesso('Senha alterada. Os outros acessos com a senha antiga foram encerrados.');
         this.atual = this.nova = this.confirma = '';
         this.salvando.set(false);
       },
